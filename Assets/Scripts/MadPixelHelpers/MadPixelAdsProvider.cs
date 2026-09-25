@@ -26,7 +26,7 @@ public class MadPixelAdsProvider : IAdsProvider {
         if (_isShowing) {
             return;
         }
-        
+
         _onAdShown = onSuccess;
         _onFail = onFail;
         _isShowing = true;
@@ -38,7 +38,8 @@ public class MadPixelAdsProvider : IAdsProvider {
     }
 
     public void SetBanners(bool isActive) {
-        AdsManager.ToggleBanner(isActive, MaxSdkBase.AdViewPosition.CenterRight);
+        AdsManager.ToggleBanner(false);
+        //AdsManager.ToggleBanner(isActive, MaxSdkBase.AdViewPosition.CenterRight);
     }
 
     public bool IsAdsReady() {
