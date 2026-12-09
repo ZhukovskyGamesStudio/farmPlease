@@ -1,3 +1,4 @@
+#if MADPIXEL
 using MadPixel.InApps;
 using UnityEngine;
 using UnityEngine.Purchasing;
@@ -37,3 +38,4 @@ public class GoldenCroponomPurchase : MonoBehaviour
     // Update is called once per frame
     
 }
+#endif

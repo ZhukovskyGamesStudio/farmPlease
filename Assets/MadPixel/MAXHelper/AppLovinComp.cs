@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿#if MADPIXEL
+using UnityEngine;
 using UnityEngine.Events;
 
 #if UNITY_IOS
@@ -376,3 +377,4 @@ namespace MadPixel {
         #endregion
     }
 }
+#endif

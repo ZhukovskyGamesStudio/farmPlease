@@ -1,3 +1,4 @@
+#if MADPIXEL
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -377,3 +378,4 @@ namespace MadPixel.Editor {
         #endregion
     }
 }
+#endif

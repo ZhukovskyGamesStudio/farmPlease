@@ -1,3 +1,4 @@
+#if MADPIXEL
 using System.Collections.Generic;
 using MadPixel.InApps;
 using UnityEngine;
@@ -43,3 +44,4 @@ namespace MadPixel.Examples {
         }
     } 
 }
+#endif

@@ -1,3 +1,4 @@
+#if MADPIXEL
 using UnityEditor;
 using UnityEngine;
 
@@ -22,3 +23,4 @@ public class MPCTargetCheckerWindow : EditorWindow {
 
     }
 }
+#endif

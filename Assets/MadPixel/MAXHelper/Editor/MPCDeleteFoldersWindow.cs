@@ -1,3 +1,4 @@
+#if MADPIXEL
 using System.Collections;
 using System.Collections.Generic;
 using UnityEditor;
@@ -87,3 +88,4 @@ namespace MadPixel.Editor {
         }
     } 
 }
+#endif

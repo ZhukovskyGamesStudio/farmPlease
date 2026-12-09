@@ -1,3 +1,4 @@
+#if MADPIXEL
 /* * * * *
  * A simple JSON Parser / builder
  * ------------------------------
@@ -1393,3 +1394,4 @@ namespace MadPixel.SimpleJSON
         }
     }
 }
+#endif

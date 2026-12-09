@@ -1,3 +1,4 @@
+#if MADPIXEL
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -33,3 +34,4 @@ namespace MadPixel {
         #endregion
     }
 }
+#endif

@@ -1,3 +1,4 @@
+#if MADPIXEL
 using AppsFlyerSDK;
 using System.Collections.Generic;
 using UnityEngine;
@@ -156,3 +157,4 @@ namespace MadPixelAnalytics {
 
     }
 }
+#endif

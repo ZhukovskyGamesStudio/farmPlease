@@ -607,7 +607,7 @@ namespace UnityEditor.Tilemaps {
             public override int GetHashCode() {
                 int hash = 0;
                 unchecked {
-                    hash = gameObject != null ? gameObject.GetInstanceID() : 0;
+                    hash = gameObject != null ? gameObject.GetHashCode() : 0;
                     hash = hash * 33 + m_Offset.GetHashCode();
                     hash = hash * 33 + m_Scale.GetHashCode();
                     hash = hash * 33 + m_Orientation.GetHashCode();

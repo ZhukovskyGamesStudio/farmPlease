@@ -1,3 +1,4 @@
+#if MADPIXEL
 #if UNITY_EDITOR
 using MadPixelAnalytics;
 using UnityEditor;
@@ -23,4 +24,5 @@ namespace MadPixel.Editor {
         }
     }
 }
+#endif
 #endif

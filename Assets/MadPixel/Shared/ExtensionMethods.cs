@@ -1,3 +1,4 @@
+#if MADPIXEL
 using System;
 using System.Text;
 using UnityEngine;
@@ -87,3 +88,4 @@ namespace MadPixel {
         }
     }
 }
+#endif

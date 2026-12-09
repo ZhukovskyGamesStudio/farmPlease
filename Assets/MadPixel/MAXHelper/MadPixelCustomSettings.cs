@@ -1,3 +1,4 @@
+#if MADPIXEL
 using UnityEngine;
 
 namespace MadPixel {
@@ -44,3 +45,4 @@ namespace MadPixel {
         }
     }
 }
+#endif

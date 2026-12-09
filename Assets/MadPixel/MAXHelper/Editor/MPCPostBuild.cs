@@ -1,3 +1,4 @@
+#if MADPIXEL
 using UnityEditor;
 using UnityEditor.Callbacks;
 #if UNITY_IOS
@@ -45,5 +46,4 @@ namespace MadPixel.Editor {
     }
     
 }
-
-
+#endif

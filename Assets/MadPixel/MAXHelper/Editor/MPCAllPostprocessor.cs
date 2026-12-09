@@ -1,3 +1,4 @@
+#if MADPIXEL
 using MadPixel;
 using System.IO;
 using UnityEditor;
@@ -140,3 +141,4 @@ namespace MadPixel.Editor {
     }
 
 }
+#endif

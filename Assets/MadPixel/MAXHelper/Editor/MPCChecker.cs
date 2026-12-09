@@ -1,3 +1,4 @@
+#if MADPIXEL
 using UnityEngine;
 using UnityEditor;
 using System.Security.Cryptography;
@@ -100,3 +101,4 @@ namespace MadPixel.Editor {
 
     } 
 }
+#endif

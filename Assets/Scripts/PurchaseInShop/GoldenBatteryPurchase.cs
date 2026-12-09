@@ -1,3 +1,4 @@
+#if MADPIXEL
 using MadPixel.InApps;
 using UnityEngine;
 using UnityEngine.Purchasing;
@@ -38,3 +39,4 @@ public class GoldenBatteryPurchase : MonoBehaviour
     // Update is called once per frame
     
 }
+#endif

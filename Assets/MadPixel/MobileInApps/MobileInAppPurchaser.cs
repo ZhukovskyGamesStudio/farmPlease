@@ -1,3 +1,4 @@
+#if MADPIXEL
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -495,3 +496,4 @@ namespace MadPixel.InApps {
         #endregion
     }
 }
+#endif

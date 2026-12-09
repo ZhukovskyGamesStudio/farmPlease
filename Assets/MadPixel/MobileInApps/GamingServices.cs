@@ -1,3 +1,4 @@
+#if MADPIXEL
 using System;
 using Unity.Services.Core;
 using Unity.Services.Core.Environments;
@@ -19,3 +20,4 @@ public class GamingServices : MonoBehaviour {
         }
     }
 }
+#endif

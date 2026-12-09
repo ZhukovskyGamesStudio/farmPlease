@@ -1,3 +1,4 @@
+#if MADPIXEL
 using UnityEngine;
 
 namespace MadPixel.Examples {
@@ -15,3 +16,4 @@ namespace MadPixel.Examples {
         }
     } 
 }
+#endif

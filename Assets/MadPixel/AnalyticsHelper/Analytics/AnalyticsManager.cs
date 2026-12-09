@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿#if MADPIXEL
+using System.Collections.Generic;
 using MadPixel;
 using UnityEngine;
 using UnityEngine.Purchasing;
@@ -273,3 +274,4 @@ namespace MadPixelAnalytics {
         #endregion
     }
 }
+#endif

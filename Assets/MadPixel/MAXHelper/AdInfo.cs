@@ -1,3 +1,4 @@
+#if MADPIXEL
 namespace MadPixel {
     public class AdInfo  {
         public string placement;
@@ -13,3 +14,4 @@ namespace MadPixel {
         }
     }
 }
+#endif

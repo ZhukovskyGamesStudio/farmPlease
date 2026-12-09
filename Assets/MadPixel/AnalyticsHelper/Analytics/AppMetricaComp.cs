@@ -1,3 +1,4 @@
+#if MADPIXEL
 using System.Collections.Generic;
 using Io.AppMetrica;
 using Io.AppMetrica.Profile;
@@ -182,3 +183,4 @@ namespace MadPixelAnalytics {
 
     }
 }
+#endif

@@ -1,4 +1,5 @@
-﻿using System.Collections;
+﻿#if MADPIXEL
+using System.Collections;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.Networking;
@@ -553,3 +554,4 @@ namespace MadPixel {
         #endregion
     }
 }
+#endif

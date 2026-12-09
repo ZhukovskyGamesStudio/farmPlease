@@ -1,4 +1,5 @@
-﻿using Cysharp.Threading.Tasks;
+﻿#if MADPIXEL
+using Cysharp.Threading.Tasks;
 using Google.Play.Review;
 using UnityEngine;
 
@@ -30,3 +31,4 @@ public class MadPixelRateUsProvider : IRateUsProvider {
         }
     }
 }
+#endif
