@@ -61,10 +61,7 @@ public class GameSaveProfile {
 
     public bool FirstLaunch = true;
     public bool FirstLoad = true;
-    
-    public bool WasRated;
-    public string LastTimeRateUsShowed;
-    
+
     
     #region Obsolete
 

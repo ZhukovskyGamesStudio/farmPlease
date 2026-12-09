@@ -14,7 +14,6 @@ namespace UI {
         public Slider masterSoundSlider, musicSoundSlider, effectsSoundSlider;
         public GameObject ResetButton;
         public DevlogManager Devlog;
-        public GameObject RateUsButton;
 
         [SerializeField]
         private SettingsCheatCodeView _settingsCheatCodeView;
@@ -56,7 +55,6 @@ namespace UI {
             effectsSoundSlider.SetValueWithoutNotify(data.EffectsVolume);
             _versionText.text = "v"+Application.version;
             ResetButton.SetActive(false);
-            RateUsButton.SetActive(!SaveLoadManager.CurrentSave.WasRated);
         }
 
         public void OnVolumeChanged() {
@@ -102,12 +100,6 @@ namespace UI {
             LocalizationManager.Instance.ChangeLanguageToNext();
             _countryImage.sprite = _languageSprites[LocalizationManager.Instance.CurrentLanguage];
             SaveLoadManager.SaveGame();
-        }
-
-        public void ShowRateUs() {
-            Close().Forget();
-            RateUsManager.Instance.RateUsSource = "settings";
-            DialogsManager.Instance.ShowDialog(typeof(RateUsDialog));
         }
     }
 }

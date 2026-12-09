@@ -12,10 +12,6 @@ public static class LevelsUtils {
             ZhukovskyAdsManager.Instance.EnableIntersAndBanners();
         }
 
-        if (CurrentLevel >= CostsConfig.LevelToRateUs - 1) {
-            RateUsManager.Instance.TryShowDialog("level_up");
-        }
-        
         ZhukovskyAnalyticsManager.Instance.SendCustomEvent("level_up", new Dictionary<string, object> {
             { "level", CurrentLevel + 1 }
         });
