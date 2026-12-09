@@ -7,6 +7,7 @@ using Cysharp.Threading.Tasks;
 using Localization;
 using Tables;
 using UnityEngine;
+using ZhukovskyGames.DebugBridge;
 using Random = UnityEngine.Random;
 
 namespace Managers {
@@ -14,6 +15,9 @@ namespace Managers {
         public static GameSaveProfile CurrentSave;
         private static bool _needToSave;
         private static bool _isWaitingSequence;
+
+        // Игра под отладочным мостом хранит сохранение отдельно и не трогает настоящее
+        private static string SaveKey => DebugBridge.IsActive ? "saveProfile_debugbridge" : "saveProfile";
 
         // Пока в игре происходят какие-то действия, игрок не может ничего сделать
         // По окончанию этих действий игрок снова может что-то делать, а игра сохраняется. Если последовательность не была завершена - то игра не сохранится и откатится назад при след. загрузке
@@ -57,7 +61,7 @@ namespace Managers {
 
         private static void RewriteGameSavedData() {
             string jsonData = GenerateJsonString();
-            PlayerPrefs.SetString("saveProfile", jsonData);
+            PlayerPrefs.SetString(SaveKey, jsonData);
         }
 
         private void LateUpdate() {
@@ -78,8 +82,8 @@ namespace Managers {
         }
 
         public static void LoadGame(string jsonString = null) {
-            if (PlayerPrefs.HasKey("saveProfile")) {
-                string jsonData = PlayerPrefs.GetString("saveProfile");
+            if (PlayerPrefs.HasKey(SaveKey)) {
+                string jsonData = PlayerPrefs.GetString(SaveKey);
 
                 CurrentSave = JsonUtility.FromJson<GameSaveProfile>(jsonData);
                 TryUpdateSave();
@@ -193,7 +197,7 @@ namespace Managers {
         }
 
         public static void ClearSave() {
-            PlayerPrefs.DeleteKey("saveProfile");
+            PlayerPrefs.DeleteKey(SaveKey);
         }
 
 #if UNITY_EDITOR

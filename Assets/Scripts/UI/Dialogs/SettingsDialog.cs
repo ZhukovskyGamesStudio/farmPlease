@@ -8,6 +8,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using ZhukovskyGamesPlugin;
+using ZhukovskyGames.DebugBridge;
 
 namespace UI {
     public class SettingsDialog : DialogWithData<CheatCodeConfigList>, ISoundStarter {
@@ -87,7 +88,13 @@ namespace UI {
         }
 
         public void ClearSave() {
-            PlayerPrefs.DeleteAll();
+            // Под отладочным мостом стираем только его сохранение, а не настоящее
+            if (DebugBridge.IsActive) {
+                SaveLoadManager.ClearSave();
+            } else {
+                PlayerPrefs.DeleteAll();
+            }
+
             Application.Quit();
         }
 

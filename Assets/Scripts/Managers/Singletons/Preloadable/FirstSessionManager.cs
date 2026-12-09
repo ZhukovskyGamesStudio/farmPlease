@@ -10,6 +10,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
+using ZhukovskyGames.DebugBridge;
 
 namespace Managers {
 	public class FirstSessionManager {
@@ -20,7 +21,7 @@ namespace Managers {
 		private CancellationTokenSource _endFtueCts = new CancellationTokenSource();
 
 		private void Update() {
-			if (Input.GetKeyDown(KeyCode.RightShift)) {
+			if (BridgeInput.GetKeyDown(KeyCode.RightShift)) {
 				SceneManager.LoadScene(SceneManager.GetActiveScene().name);
 			}
 		}
@@ -38,7 +39,7 @@ namespace Managers {
 
 		private async UniTask UpdateCheck(CancellationToken token) {
 			while (!token.IsCancellationRequested) {
-				if (Input.GetKeyDown(KeyCode.RightShift)) {
+				if (BridgeInput.GetKeyDown(KeyCode.RightShift)) {
 					SceneManager.LoadScene(SceneManager.GetActiveScene().name);
 				}
 

@@ -8,6 +8,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.Tilemaps;
 using UnityEngine.UI;
 using ZhukovskyGamesPlugin;
+using ZhukovskyGames.DebugBridge;
 
 public class PlayerController : Singleton<PlayerController> {
     [Resettable]
@@ -61,14 +62,14 @@ public class PlayerController : Singleton<PlayerController> {
         }
 
         if (isBuilding && _currentTile != null) {
-            if (Input.GetMouseButton(0) && !EventSystem.current.IsPointerOverGameObject()) {
+            if (BridgeInput.GetMouseButton(0) && !EventSystem.current.IsPointerOverGameObject()) {
                 FollowBuildingAfterCursor();
             }
         }
     }
 
     private void FollowBuildingAfterCursor() {
-        _tmpBuildingCoord = _buildingTilemap.WorldToCell(Camera.main.ScreenToWorldPoint(Input.mousePosition));
+        _tmpBuildingCoord = _buildingTilemap.WorldToCell(Camera.main.ScreenToWorldPoint(BridgeInput.mousePosition));
         if ((Vector2Int)_tmpBuildingCoord != _newBuildingcoord) {
             _buildingTilemap.ClearAllTiles();
             _buildingTilemap.SetTile(_tmpBuildingCoord, _currentTile);
@@ -85,23 +86,23 @@ public class PlayerController : Singleton<PlayerController> {
     private void KeyboardControls() {
         TryChangeToolByMouseWheel();
 
-        if (Input.GetKeyDown(KeyCode.Space) && GameModeManager.Instance.GameMode != GameMode.RealTime && CanInteract) {
+        if (BridgeInput.GetKeyDown(KeyCode.Space) && GameModeManager.Instance.GameMode != GameMode.RealTime && CanInteract) {
             Clock.Instance.TryAddDay();
         }
 
-        if (Input.GetKeyDown(KeyCode.Escape))
+        if (BridgeInput.GetKeyDown(KeyCode.Escape))
             _uiHud.ClosePanel();
 
-        if (Input.GetKeyDown(KeyCode.Alpha1))
+        if (BridgeInput.GetKeyDown(KeyCode.Alpha1))
             ChangeTool(0);
 
-        if (Input.GetKeyDown(KeyCode.Alpha2))
+        if (BridgeInput.GetKeyDown(KeyCode.Alpha2))
             ChangeTool(1);
 
-        if (Input.GetKeyDown(KeyCode.Alpha3))
+        if (BridgeInput.GetKeyDown(KeyCode.Alpha3))
             ChangeTool(2);
 
-        if (Input.GetKeyDown(KeyCode.Alpha4))
+        if (BridgeInput.GetKeyDown(KeyCode.Alpha4))
             ChangeTool(3);
     }
 
@@ -110,14 +111,14 @@ public class PlayerController : Singleton<PlayerController> {
             return;
         }
 
-        if (Input.GetAxis("Mouse ScrollWheel") < 0) {
+        if (BridgeInput.GetAxis("Mouse ScrollWheel") < 0) {
             int curIndex = (int)_curTool;
             curIndex++;
             curIndex %= 4;
             ChangeTool(curIndex);
         }
 
-        if (Input.GetAxis("Mouse ScrollWheel") > 0) {
+        if (BridgeInput.GetAxis("Mouse ScrollWheel") > 0) {
             int curIndex = (int)_curTool;
             curIndex--;
             if (curIndex < 0)

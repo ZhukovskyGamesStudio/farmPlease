@@ -5,6 +5,7 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
+using ZhukovskyGames.DebugBridge;
 
 namespace UI {
     public class DraggableUIElement : MonoBehaviour {
@@ -76,7 +77,7 @@ namespace UI {
             }
 
             _startingPos = transform.position;
-            _startMousePos = Input.mousePosition;
+            _startMousePos = BridgeInput.mousePosition;
             shift = Camera.main.ScreenToWorldPoint(_startMousePos) - _startingPos;
             shift.z = 0;
             if (_smoothingCoroutine != null) {
@@ -89,7 +90,7 @@ namespace UI {
                 return;
             }
 
-            Vector3 newpos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+            Vector3 newpos = Camera.main.ScreenToWorldPoint(BridgeInput.mousePosition);
             newpos -= shift;
             newpos = ClampMovement(newpos);
             transform.position = newpos;
@@ -109,7 +110,7 @@ namespace UI {
                 return;
             }
 
-            Vector3 endMousePos = Input.mousePosition;
+            Vector3 endMousePos = BridgeInput.mousePosition;
             endMousePos.z = 0;
             TryInvokeRectEvents(endMousePos - _startMousePos);
         }
@@ -203,7 +204,7 @@ namespace UI {
                 rct.y *= Screen.height;
                 rct.height *= Screen.height;
 
-                return _isActive && !_isCheckByDelta && rct.Contains(Input.mousePosition);
+                return _isActive && !_isCheckByDelta && rct.Contains(BridgeInput.mousePosition);
             }
         }
 

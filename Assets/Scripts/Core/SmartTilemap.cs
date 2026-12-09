@@ -5,6 +5,7 @@ using Tables;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 using TileData = Tables.TileData;
+using ZhukovskyGames.DebugBridge;
 
 public class SmartTilemap : MonoBehaviour {
     [Resettable]
@@ -37,7 +38,7 @@ public class SmartTilemap : MonoBehaviour {
     }
 
     public void Update() {
-        Vector3 mousePos = Input.mousePosition;
+        Vector3 mousePos = BridgeInput.mousePosition;
         if (mousePos.x > 1000000) {
             //wraps unimportant editor bug Screen position out of view frustum (screen pos inf, -inf, 0.000000) 
             mousePos = Vector3.zero;
