@@ -12,9 +12,6 @@ using ZhukovskyGamesPlugin;
 namespace UI {
     public class SettingsDialog : DialogWithData<CheatCodeConfigList>, ISoundStarter {
         public Slider masterSoundSlider, musicSoundSlider, effectsSoundSlider;
-        public Button GPGSButton;
-        public Text GPGSText;
-        public Toggle NotificationsToggle;
         public GameObject ResetButton;
         public DevlogManager Devlog;
         public GameObject RateUsButton;
@@ -57,17 +54,9 @@ namespace UI {
             masterSoundSlider.SetValueWithoutNotify(data.MasterVolume);
             musicSoundSlider.SetValueWithoutNotify(data.MusicVolume);
             effectsSoundSlider.SetValueWithoutNotify(data.EffectsVolume);
-            NotificationsToggle.SetIsOnWithoutNotify(data.SendNotifications);
             _versionText.text = "v"+Application.version;
             ResetButton.SetActive(false);
             RateUsButton.SetActive(!SaveLoadManager.CurrentSave.WasRated);
-        }
-
-        public void OnNotificationChanged() {
-            ResetButton.SetActive(true);
-            SettingsData.SendNotifications = NotificationsToggle.isOn;
-            Settings.Instance.ChangeSettings(SettingsData);
-            Settings.Instance.NotificationChanged();
         }
 
         public void OnVolumeChanged() {
@@ -84,19 +73,7 @@ namespace UI {
             SaveLoadManager.CurrentSave.SettingsData = _unchangedData;
             UpdateSettingsPanel(SettingsData);
             Settings.Instance.ChangeSettings(SettingsData);
-            Settings.Instance.NotificationChanged();
             Audio.Instance.ChangeVolume(SettingsData.MasterVolume, SettingsData.MusicVolume, SettingsData.EffectsVolume);
-        }
-
-        public void OpenPrivacy() {
-            Application.OpenURL("https://madpixel.dev/privacy.html");
-        }
-
-        public void GpgsUpdated(bool isAuthenticated) {
-            if (isAuthenticated) {
-                GPGSButton.interactable = false;
-                GPGSText.text = "Play Games подключены";
-            }
         }
 
         public void ShowDevlog() {
@@ -107,7 +84,6 @@ namespace UI {
             SaveLoadManager.CurrentSave.SettingsData = new SettingsData();
             UpdateSettingsPanel(SettingsData);
             Settings.Instance.ChangeSettings(SettingsData);
-            Settings.Instance.NotificationChanged();
             Audio.Instance.ChangeVolume(SettingsData.MasterVolume, SettingsData.MusicVolume, SettingsData.EffectsVolume);
             SaveLoadManager.SaveGame();
         }

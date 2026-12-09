@@ -28,9 +28,6 @@ public class Settings : Singleton<Settings> {
         SaveLoadManager.SaveGame();
     }
 
-    public void NotificationChanged() {
-    }
-
     public TimeSpan GetDayPoint() {
         switch (SettingsData.NewDayPoint) {
             case 0:
