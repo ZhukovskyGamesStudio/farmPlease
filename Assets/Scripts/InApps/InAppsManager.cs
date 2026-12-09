@@ -7,11 +7,7 @@ public class InAppsManager : PreloadableSingleton<InAppsManager> {
     {
         base.OnFirstInit();
 
-#if MADPIXEL
-        InAppsProvider = new MadPixelInAppProvider();
-#else
         InAppsProvider = new InAppsProviderMock();
-#endif
         
        
         InAppsProvider.Init();

@@ -10,13 +10,7 @@ public class ZhukovskyAdsManager : PreloadableSingleton<ZhukovskyAdsManager> {
 
     protected override void OnFirstInit() {
         base.OnFirstInit();
-#if MADPIXEL
-        AdsProvider = new MadPixelAdsProvider();
-#elif YG_PLATFORM
-        AdsProvider = new YGAdsProvider();
-#else
 		AdsProvider = new AdsProviderMock();
-#endif
 
         InterAdRunner = new InterAdRunner(GameInterAdCooldown, AdsProvider);
         if (LevelsUtils.IsIntersUnlocked) {

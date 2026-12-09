@@ -6,11 +6,7 @@ public class ZhukovskyAnalyticsManager : PreloadableSingleton<ZhukovskyAnalytics
 	public IAnalyticsProvider AnalyticProvider { get; private set; }
 	protected override void OnFirstInit() {
 		base.OnFirstInit();
-#if MADPIXEL
-		AnalyticProvider = new MadPixelAnalyticsProvider();
-#else		
 		AnalyticProvider = new AnalyticsProviderMock();
-#endif	
 	}
 
 
