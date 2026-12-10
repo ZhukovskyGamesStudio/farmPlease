@@ -32,7 +32,6 @@ namespace Managers {
             UIHud.Instance.BatteryView.UpdateGoldenState();
             UIHud.Instance.FastPanelScript.UpdateGoldenScytheState();
             UIHud.Instance.ClockView.UpdateGoldenState();
-            UIHud.Instance.ClockView.UpdateAdIcon();
             QuestsManager.Instance.TryStartQuestsTimer();
           
             if (KnowledgeUtils.HasKnowledge(Knowledge.Training)) {

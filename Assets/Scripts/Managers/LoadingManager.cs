@@ -70,10 +70,8 @@ namespace Managers {
             await Audio.Instance.LoadAudioConfigAsync();
 
             SaveLoadManager.LoadGame();
-            ZhukovskyAdsManager.Instance.TryEnableOrCancelAdsFromSave();
             SetPercent(70);
             await UniTask.WaitForSeconds(_delayBeforeSceneSwitch);
-            await UniTask.WaitUntil(() => ZhukovskyAdsManager.Instance.AdsProvider.IsAdsReady());
 
             SetPercent(80);
 
@@ -113,7 +111,6 @@ namespace Managers {
 
             SceneManager.SetActiveScene(SceneManager.GetSceneByName(_sceneName));
             SceneManager.UnloadSceneAsync("LoadingScene");
-            ZhukovskyAdsManager.Instance.InterAdRunner.SubscribeToDialogsClose();
         }
     }
 }

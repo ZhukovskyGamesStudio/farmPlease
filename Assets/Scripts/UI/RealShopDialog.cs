@@ -79,7 +79,6 @@ public class RealShopDialog :  Dialogs.DialogWithData<RealShopData> {
 
 [Serializable]
 public class RealShopData {
-    public bool HasNoAds;
     public bool HasGoldenBattery;
     public bool HasGoldenCroponom;
 

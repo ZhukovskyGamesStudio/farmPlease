@@ -14,9 +14,6 @@ public class BoostersManager : Singleton<BoostersManager> {
     public bool IsUmlimitedEnergyActive { get; private set; }
     public bool IsDoubleXpActive { get; private set; }
 
-    [SerializeField]
-    private WatchAdRewardView _unlimitedEnergyAdReward, _doubleXpAdReward;
-
     public bool IsNextRewardBig => _nextRewardRnd >= 90;
 
     private int _nextRewardRnd;
@@ -28,40 +25,6 @@ public class BoostersManager : Singleton<BoostersManager> {
 
     private void GenerateRewardRnd() {
         _nextRewardRnd = Random.Range(0, 100);
-    }
-
-    public void ShowWatchForUnlimitedEnergyAd() {
-        DialogsManager.Instance.ShowDialogWithData(typeof(WatchAdDialog), new WatchAdDialog.Data {
-            AdId = AdsIds.RewardedUnlimitedEnergy,
-            Header = ZG_Localization.LocalizationManager.Instance.GetText("unlim_energy_ad_header"),
-            RewardViewPrefab = _unlimitedEnergyAdReward,
-            OnClaim = () => { ActivateUnlimitedEnergy(ConfigsManager.Instance.CostsConfig.UnlimitedEnergySeconds); },
-            Reward = new Reward() {
-                Items = new List<RewardItem>() {
-                    new RewardItem() {
-                        Type = nameof(IsUmlimitedEnergyActive),
-                        Amount = ConfigsManager.Instance.CostsConfig.UnlimitedEnergySeconds
-                    }
-                }
-            }
-        });
-    }
-
-    public void ShowWatchForDoubleXpAd() {
-        DialogsManager.Instance.ShowDialogWithData(typeof(WatchAdDialog), new WatchAdDialog.Data {
-            AdId = AdsIds.RewardedDoubleXp,
-            Header = ZG_Localization.LocalizationManager.Instance.GetText("xp_ad_header"),
-            RewardViewPrefab = _doubleXpAdReward,
-            OnClaim = () => { ActivateDoubleXp(ConfigsManager.Instance.CostsConfig.UnlimitedDoubleXpSeconds); },
-            Reward = new Reward() {
-                Items = new List<RewardItem>() {
-                    new RewardItem() {
-                        Type = nameof(IsDoubleXpActive),
-                        Amount = ConfigsManager.Instance.CostsConfig.UnlimitedDoubleXpSeconds
-                    }
-                }
-            }
-        });
     }
 
     public void ActivateUnlimitedEnergy(int seconds) {
@@ -113,14 +76,14 @@ public class BoostersManager : Singleton<BoostersManager> {
         } else if (_nextRewardRnd <= 95) {
             if (SaveLoadManager.CurrentSave.CurrentLevel >= ConfigsManager.Instance.CostsConfig.LevelToUnlimitedEnergyBooster &&
                 !IsUmlimitedEnergyActive) {
-                ShowWatchForUnlimitedEnergyAd();
+                ActivateUnlimitedEnergy(ConfigsManager.Instance.CostsConfig.UnlimitedEnergySeconds);
             } else {
                 DropCoin(decor.transform.position, 3);
                 InventoryManager.Instance.AddXp(3);
             }
         } else if (_nextRewardRnd <= 100) {
             if (SaveLoadManager.CurrentSave.CurrentLevel >= ConfigsManager.Instance.CostsConfig.LevelToDoubleXpBooster && !IsDoubleXpActive) {
-                ShowWatchForDoubleXpAd();
+                ActivateDoubleXp(ConfigsManager.Instance.CostsConfig.UnlimitedDoubleXpSeconds);
             } else {
                 DropCoin(decor.transform.position, 2);
                 InventoryManager.Instance.AddCoins(2);

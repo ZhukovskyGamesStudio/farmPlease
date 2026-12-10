@@ -16,22 +16,13 @@ public class BigCalendarDialog : Dialogs.DialogWithData<BigCalendarData> {
     private int _curDay;
 
     [SerializeField]
-    private GameObject _adButton;
-
-    [SerializeField]
     private TextMeshProUGUI _monthText;
     
-    [SerializeField]
-    private WatchAdRewardView _knowWeatherRewardView;
-
     protected override bool IsHideProfile => true;
 
     public override void SetData(BigCalendarData data) {
         CreateDaysViews(data.DaysHappenings, data.SkipAmount);
         UpdateBigCalendar(SaveLoadManager.CurrentSave.CurrentDayInMonth);
-        int predictedDaysLeft = InventoryManager.ToolsActivated.SafeGet(ToolBuff.Weatherometr, 0);
-
-        _adButton.gameObject.SetActive(predictedDaysLeft == 0 && _days.Count - _curDay >= 7);
 
         string[] months = new string[12] {
             "january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"
@@ -86,28 +77,6 @@ public class BigCalendarDialog : Dialogs.DialogWithData<BigCalendarData> {
         }
     }
 
-    public void KnowAllWeatherAd() {
-        DialogsManager.Instance.ShowDialogWithData(typeof(WatchAdDialog), new WatchAdDialog.Data() {
-            Reward = new Reward() {
-                Items = new List<RewardItem>() {
-                    new RewardItem() {
-                        Amount = 1,
-                        Type = nameof(AdRewards.KnowAllWeather)
-                    }
-                }
-            },
-            Header = ZG_Localization.LocalizationManager.Instance.GetText("know_weather_ad_header"),
-            OnClaim = () => {
-                InventoryManager.Instance.AddTool(ToolBuff.Weatherometr, 1);
-                InventoryManager.Instance.ActivateTool(ToolBuff.Weatherometr);
-                SaveLoadManager.CurrentSave.ToolBuffs[ToolBuff.Weatherometr] = _days.Count - _curDay + 1;
-                TimeManager.Instance.ShowBigCalendarDialog();
-            },
-            RewardViewPrefab = _knowWeatherRewardView,
-            AdId = AdsIds.RewardedWeatherAhead
-        });
-        CloseByButton();
-    }
 }
 
 [Serializable]

@@ -4,5 +4,4 @@
     public static string Battery = "farm.please.golden.battery";
     public static string Croponom = "farm.please.golden.croponom";
 
-    public static string NoAds = "farm.please.noads";
 }

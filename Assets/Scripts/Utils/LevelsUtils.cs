@@ -10,10 +10,6 @@ public static class LevelsUtils {
             UIHud.Instance.QuestsAttention.ShowAttention();
         }
 
-        if (IsIntersUnlocked) {
-            ZhukovskyAdsManager.Instance.EnableIntersAndBanners();
-        }
-
         ZhukovskyAnalyticsManager.Instance.SendCustomEvent("level_up", new Dictionary<string, object> {
             { "level", CurrentLevel + 1 }
         });
@@ -22,8 +18,6 @@ public static class LevelsUtils {
     private static string CurrentLevelUnlockable => ConfigsManager.Instance.LevelsConfig.LevelRewards[CurrentLevel].Reward.Unlockable;
 
     public static bool IsDailyUnlocked => CurrentLevel >= CostsConfig.LevelToUnlockDaily - 1;
-
-    public static bool IsIntersUnlocked => CurrentLevel >= CostsConfig.LevelToStartInters - 1;
 
     private static CostsConfig CostsConfig => ConfigsManager.Instance.CostsConfig;
     private static int CurrentLevel => SaveLoadManager.CurrentSave.CurrentLevel;

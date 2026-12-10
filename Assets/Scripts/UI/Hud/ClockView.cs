@@ -31,9 +31,6 @@ namespace UI {
         private GameObject _goldenClock;
 
         [SerializeField]
-        private GameObject _adIcon;
-
-        [SerializeField]
         private GoldenTimer _goldenTimer;
 
         public bool IsLockedByFtue { get; set; }
@@ -53,17 +50,12 @@ namespace UI {
             _goldenClock.SetActive(RealShopUtils.IsGoldenClockActive(SaveLoadManager.CurrentSave.RealShopData));
         }
 
-        public void UpdateAdIcon() {
-            _adIcon.SetActive(Clock.Instance.IsAdIconActive());
-        }
-
         public void ClockPressedButton() {
             if (IsLockedByFtue) {
                 return;
             }
 
             Clock.Instance.TryAddDay();
-            UpdateAdIcon();
         }
 
         public void SetClockArrowRotation(float rotation) {
@@ -73,7 +65,6 @@ namespace UI {
         public void SetAmount(int amount) {
             ShowInitialAnimation();
             SetPiecesAmount(amount);
-            UpdateAdIcon();
         }
 
         public void SetAmountWithWasteAnimation(int amount) {

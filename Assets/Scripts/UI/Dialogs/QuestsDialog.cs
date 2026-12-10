@@ -19,26 +19,13 @@ public class QuestsDialog :  Dialogs.DialogWithData<QuestsDialogData> {
     private GameObject _mainTab, _secondaryTab;
 
     [SerializeField]
-    private TextMeshProUGUI _timerText, _adsTimerText;
+    private TextMeshProUGUI _timerText;
 
     [SerializeField]
     private TextMeshProUGUI _dailyQuestsText, _dailyQuestsLockedText;
 
     [SerializeField]
     private GameObject _dailyLocked;
-
-    [SerializeField]
-    private GameObject _dailyNormal, _dailyChangeForAds;
-
-    private int _selectedQuestForChange;
-
-    [SerializeField]
-    private Animation _watchAdForQuestAnimation;
-
-    [SerializeField]
-    private AnimationClip _watchAdClip, _sellBotIdleCLip;
-
-    private bool _isWatchingAd;
 
     public override void SetData(QuestsDialogData data) {
         SetMainQuestData(data.MainQuest);
@@ -57,7 +44,6 @@ public class QuestsDialog :  Dialogs.DialogWithData<QuestsDialogData> {
     }
 
     public override UniTask Show(Action onClose, Action<bool> onHideUI) {
-        _watchAdForQuestAnimation.Play(_sellBotIdleCLip.name);
         UIHud.Instance.QuestsAttention.Hide();
         return base.Show(onClose, onHideUI);
     }
@@ -73,8 +59,6 @@ public class QuestsDialog :  Dialogs.DialogWithData<QuestsDialogData> {
     private async UniTaskVoid QuestsUpdateTimer(CancellationToken cancellationToken) {
         while (true) {
             _timerText.text = $"{LocalizationUtils.L("quests_refresh")} {TimeUtils.ToShortString(QuestsManager.Instance.TimeToQuestsUpdate)}";
-            _adsTimerText.text =
-                $"{LocalizationUtils.L("quests_refresh_add_prefix")} {TimeUtils.ToShortString(QuestsManager.Instance.TimeToQuestsUpdate)}\n {LocalizationUtils.L("quests_refresh_add_suffix")}";
 
             await UniTask.Delay(1, cancellationToken: cancellationToken);
         }
@@ -117,65 +101,7 @@ public class QuestsDialog :  Dialogs.DialogWithData<QuestsDialogData> {
         _mainTab.gameObject.SetActive(!isOn);
     }
 
-    public void OpenChangeForAds() {
-        _dailyNormal.gameObject.SetActive(false);
-        _dailyChangeForAds.gameObject.SetActive(true);
-        _watchAdForQuestAnimation.Play(_sellBotIdleCLip.name);
-    }
-
-    public void CloseChangeForAds() {
-        _dailyNormal.gameObject.SetActive(true);
-        _dailyChangeForAds.gameObject.SetActive(false);
-    }
-
-    public void SetQuestForChangeAfterAd1(bool isOn) {
-        if (!isOn) {
-            return;
-        }
-
-        _selectedQuestForChange = 0;
-    }
-
-    public void SetQuestForChangeAfterAd2(bool isOn) {
-        if (!isOn) {
-            return;
-        }
-
-        _selectedQuestForChange = 1;
-    }
-    
-    public void ChangeSelectedQuestForAd() {
-        QuestsManager.Instance.ChangeQuestForAd(_selectedQuestForChange);
-    }
-
-    public void ConfirmShowAd() {
-        ShowAdAsync();
-    }
-
-    private async void ShowAdAsync() {
-        if (_isWatchingAd) {
-            return;
-        }
-
-        _isWatchingAd = true;
-        ZhukovskyAdsManager.Instance.AdsProvider.ShowRewardedAd(AdsIds.RewardedQuestsChange,() => {
-            _isWatchingAd = false;
-            CloseChangeForAds();
-            QuestsManager.Instance.ChangeQuestForAd(_selectedQuestForChange);
-        },()=>   _isWatchingAd = false);
-        
-        
-        _watchAdForQuestAnimation.Play(_watchAdClip.name);
-        await UniTask.WaitWhile(() => _watchAdForQuestAnimation.isPlaying);
-        await UniTask.WaitWhile(() => _isWatchingAd);
-        _watchAdForQuestAnimation.Play(_sellBotIdleCLip.name);
-      
-    }
-
     protected override UniTask Close() {
-        if (_isWatchingAd) {
-            return UniTask.Delay(0);
-        }
         QuestsUtils.ChangeTileView(SaveLoadManager.CurrentSave.QuestsData);
         SmartTilemap.Instance.BrobotAnimTilemap.ShowLandAnimation();
         return base.Close();

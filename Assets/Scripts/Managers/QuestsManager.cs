@@ -167,18 +167,6 @@ public class QuestsManager : Singleton<QuestsManager> {
         SaveLoadManager.SaveGame();
     }
 
-    public void ChangeQuestForAd(int questIndex) {
-        if (questIndex == 0) {
-            QuestsData.FirstQuest = GenerateRandomizedQuest();
-        } else {
-            QuestsData.SecondQuest = GenerateRandomizedQuest();
-        }
-        if (_questsDialog != null) {
-            _questsDialog.ShowSideQuestChange(QuestsData.FirstQuest, QuestsData.SecondQuest);
-        }
-        SaveLoadManager.SaveGame();
-    }
-
     public void MarkQuestClaimed(int questIndex) {
         if (questIndex == 0) {
             QuestsData.FirstQuest.IsClaimed = true;

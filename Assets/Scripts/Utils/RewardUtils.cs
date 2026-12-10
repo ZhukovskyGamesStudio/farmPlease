@@ -67,10 +67,6 @@ public static class RewardUtils {
             return ConfigsManager.Instance.LevelsConfig.UnlockableIcons.Find(icon => icon.Unlockable == reward)?.Icon;
         }
         
-        if (Enum.TryParse(reward, out AdRewards adReward)) {
-            return ConfigsManager.Instance.AdRewardsConfig.AdRewardIcons[adReward];
-        }
-
         throw new KeyNotFoundException();
     }
 

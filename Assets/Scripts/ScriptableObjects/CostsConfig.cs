@@ -24,8 +24,6 @@ public class CostsConfig : ScriptableObject {
     public int XpForBaseAction = 1;
 
 
-    public int LevelToStartInters = 3;
-
     public int LevelToUnlimitedEnergyBooster = 5;
     public int UnlimitedEnergySeconds = 30;
     public int LevelToDoubleXpBooster = 7;

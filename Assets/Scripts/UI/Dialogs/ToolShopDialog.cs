@@ -40,8 +40,6 @@ public class ToolShopDialog : Dialogs.DialogWithData<ToolShopData> {
     [SerializeField]
     private Sprite _bothToolsSprite;
 
-    [SerializeField]
-    private WatchAdRewardView _bothToolsRewardView;
     
     private void BuyTool1(ToolBuff buff) {
         BuyTool(_toolOffer1, buff);
@@ -125,37 +123,4 @@ public class ToolShopDialog : Dialogs.DialogWithData<ToolShopData> {
         _exitButton.SetActive(true);
     }
 
-    public void BothForAd() {
-        CloseByButton();
-
-        var config1 = ToolsTable.ToolByType(_toolBuff1);
-        var config2 = ToolsTable.ToolByType(_toolBuff2);
-
-        var reward = new Reward() {
-            Items = new List<RewardItem>() {
-                new RewardItem() {
-                    Type = _toolBuff1.ToString(),
-                    Amount = config1.buyAmount
-                },
-                new RewardItem() {
-                    Type = _toolBuff2.ToString(),
-                    Amount = config2.buyAmount
-                },
-            }
-        };
-
-        DialogsManager.Instance.ShowDialogWithData(typeof(WatchAdDialog), new WatchAdDialog.Data() {
-            AdId = AdsIds.RewardedBothInstruments,
-           RewardViewPrefab = _bothToolsRewardView,
-            Header = ZG_Localization.LocalizationManager.Instance.GetText("both_tools"),
-            Reward = reward,
-            OnClaim = () => GiveBothInstrumentsReward(reward)
-        });
-    }
-
-    private void GiveBothInstrumentsReward(Reward reward) {
-        DialogsManager.Instance.ShowDialogWithData(typeof(RewardDialog), new RewardDialogData() {
-            Reward = reward
-        });
-    }
 }

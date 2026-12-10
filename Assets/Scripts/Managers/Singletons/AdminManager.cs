@@ -125,10 +125,10 @@ public class AdminManager : MonoBehaviour {
     }
 
     public void GetUnlimitedEnergy() {
-        BoostersManager.Instance.ShowWatchForUnlimitedEnergyAd();
+        BoostersManager.Instance.ActivateUnlimitedEnergy(ConfigsManager.Instance.CostsConfig.UnlimitedEnergySeconds);
     }
 
     public void GetDoubleXp() {
-        BoostersManager.Instance.ShowWatchForDoubleXpAd();
+        BoostersManager.Instance.ActivateDoubleXp(ConfigsManager.Instance.CostsConfig.UnlimitedDoubleXpSeconds);
     }
 }

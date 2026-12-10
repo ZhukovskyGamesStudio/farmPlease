@@ -22,8 +22,6 @@ namespace Managers {
         private bool _isAlreadyClicked;
         private Coroutine _realtimeClockCoroutine;
 
-        [SerializeField]
-        private WatchAdRewardView _batteryReward;
         
         public void TryAddDay() {
             if (!PlayerController.CanInteract) {
@@ -47,43 +45,14 @@ namespace Managers {
             TimeManager.Instance.AddDay();
         }
 
-        public bool IsAdIconActive() {
-            return SaveLoadManager.CurrentSave.ToolBuffsStored.SafeGet(ToolBuff.WeekBattery, 0) == 0 &&
-                   SaveLoadManager.CurrentSave.ClockEnergy == 0 && KnowledgeUtils.HasKnowledge(Knowledge.NoEnergy);
-        }
-
         private void ShowNoEnergyAnimation() {
             UIHud.Instance.ClockView.ShowZeroTimeAnimation();
             Audio.Instance.PlaySound(Sounds.ZeroEnergy);
 
             if (SaveLoadManager.CurrentSave.ToolBuffsStored.SafeGet(ToolBuff.WeekBattery, 0) > 0) {
                 UIHud.Instance.BackpackAttention.ShowAttention();
-            } else if (KnowledgeUtils.HasKnowledge(Knowledge.NoEnergy)) {
-                DialogsManager.Instance.ShowDialogWithData(typeof(WatchAdDialog), new WatchAdDialog.Data() {
-                    Reward = OneBatteryReward,
-                    OnClaim = GiveBatteryReward,
-                    Header = ZG_Localization.LocalizationManager.Instance.GetText("battery_ad_header"),
-                    AdId = AdsIds.RewardedBattery,
-                    RewardViewPrefab = _batteryReward
-                });
             }
         }
-
-        private void GiveBatteryReward() {
-            DialogsManager.Instance.ShowDialogWithData(typeof(RewardDialog), new RewardDialogData() {
-                Reward = OneBatteryReward,
-                OnClaim = () => { UIHud.Instance.BackpackAttention.ShowAttention(); }
-            });
-        }
-
-        private static Reward OneBatteryReward => new Reward() {
-            Items = new List<RewardItem>() {
-                new RewardItem() {
-                    Type = nameof(ToolBuff.WeekBattery),
-                    Amount = 1
-                }
-            }
-        };
 
         private IEnumerator ClockRealtimeCoroutine(float timeLeft) {
             float cur = 0;
