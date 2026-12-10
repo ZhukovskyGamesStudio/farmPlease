@@ -1,3 +1,4 @@
+using Unity.Profiling.LowLevel.Unsafe;
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "CostsConfig", menuName = "Scriptable Objects/CostsConfig")]
@@ -24,4 +25,9 @@ public class CostsConfig : ScriptableObject {
 
 
     public int LevelToStartInters = 3;
+
+    public int LevelToUnlimitedEnergyBooster = 5;
+    public int UnlimitedEnergySeconds = 30;
+    public int LevelToDoubleXpBooster = 7;
+    public int UnlimitedDoubleXpSeconds = 30;
 }

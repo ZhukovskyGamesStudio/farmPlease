@@ -1,31 +1,27 @@
+using System.Collections.Generic;
 using UnityEngine;
+using ZG_Localization;
 
-    public abstract class ConfigWithCroponomPage : ScriptableObject {
-        [Header("CroponomPage")]
-        public Sprite gridIcon;
+public abstract class ConfigWithCroponomPage : ScriptableObject {
+    [Header("CroponomPage")]
+    public Sprite gridIcon;
 
-        [field: SerializeField]
-        public Sprite LockedGridIcon { get; private set; }
+    [field: SerializeField]
+    public Sprite LockedGridIcon { get; private set; }
 
-        public string header;
+    [LocalizationKey("Croponom")]
+    public string HeaderLoc;
 
-        [LocalizationKey("Croponom")]
-        public string HeaderLoc;
+    [LocalizationKey("Croponom")]
+    public string FirstTextLoc;
 
-        [TextArea]
-        public string firstText;
+    [LocalizationKey("Croponom")]
+    public string SecondTextLoc;
 
-        [LocalizationKey("Croponom")]
-        public string FirstTextLoc;
+    [field: SerializeField]
+    public List<Sprite> FactsSprites { get; private set; }
 
-        public Sprite firstSprite;
+    public abstract string GetUnlockable();
 
-        [TextArea]
-        public string secondText;
-        [LocalizationKey("Croponom")]
-        public string SecondTextLoc;
-
-        public Sprite secondSprite;
-        
-        public abstract string GetUnlockable();
-    }
+    public abstract int GetPageIndex();
+}

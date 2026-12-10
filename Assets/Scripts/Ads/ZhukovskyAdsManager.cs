@@ -1,4 +1,5 @@
-﻿using Abstract;
+﻿using System;
+using Abstract;
 using Managers;
 using UI;
 using UnityEngine.SceneManagement;
@@ -13,14 +14,6 @@ public class ZhukovskyAdsManager : PreloadableSingleton<ZhukovskyAdsManager> {
 		AdsProvider = new AdsProviderMock();
 
         InterAdRunner = new InterAdRunner(GameInterAdCooldown, AdsProvider);
-        if (LevelsUtils.IsIntersUnlocked) {
-            InterAdRunner.IsInterAdRunEnabled = true;
-        }
-
-        if (SaveLoadManager.CurrentSave.RealShopData.HasNoAds) {
-            CancelAdsAndDisableButton();
-        }
-
         SceneManager.sceneLoaded += (_, _) => SetAdsButtonVisible();
     }
 
@@ -40,6 +33,15 @@ public class ZhukovskyAdsManager : PreloadableSingleton<ZhukovskyAdsManager> {
         UIHud.Instance.OpenNoAdsButtonView.gameObject.SetActive(isActive);
     }
 
+    public void TryEnableOrCancelAdsFromSave() {
+        if (LevelsUtils.IsIntersUnlocked) {
+            InterAdRunner.IsInterAdRunEnabled = true;
+        }
+        if (SaveLoadManager.CurrentSave.RealShopData.HasNoAds) {
+            CancelAdsAndDisableButton();
+        }
+    }
+    
     public void CancelAdsAndDisableButton() {
         AdsProvider.CancelAds();
         AdsProvider.SetBanners(false);

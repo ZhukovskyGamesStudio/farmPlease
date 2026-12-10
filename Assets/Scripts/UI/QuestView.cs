@@ -1,4 +1,4 @@
-﻿using Localization;
+﻿using ZG_Localization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -74,7 +74,9 @@ public class QuestView : MonoBehaviour {
 
         if (_questData.IsCompleted) {
             QuestsUtils.ClaimQuest(_questData);
-            QuestsManager.Instance.MarkQuestClaimed(_questIndex);
+            if (!_questData.IsMain) {
+                QuestsManager.Instance.MarkQuestClaimed(_questIndex);
+            }
         }
     }
 

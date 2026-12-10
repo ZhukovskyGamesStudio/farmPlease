@@ -1,11 +1,13 @@
 ﻿using System.Collections.Generic;
 using Managers;
+using UI;
 
 public static class LevelsUtils {
     public static void TryUnlockAfterLevel() {
         if (IsDailyUnlocked) {
             QuestsManager.Instance.GenerateSideQuests();
             QuestsManager.Instance.TryStartQuestsTimer();
+            UIHud.Instance.QuestsAttention.ShowAttention();
         }
 
         if (IsIntersUnlocked) {
@@ -16,6 +18,8 @@ public static class LevelsUtils {
             { "level", CurrentLevel + 1 }
         });
     }
+
+    private static string CurrentLevelUnlockable => ConfigsManager.Instance.LevelsConfig.LevelRewards[CurrentLevel].Reward.Unlockable;
 
     public static bool IsDailyUnlocked => CurrentLevel >= CostsConfig.LevelToUnlockDaily - 1;
 

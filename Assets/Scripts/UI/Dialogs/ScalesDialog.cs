@@ -2,13 +2,14 @@
 using System.Collections;
 using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
+using Lofelt.NiceVibrations;
 using Managers;
 using Tables;
 using UI;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class ScalesDialog : DialogWithData<int> {
+public class ScalesDialog :  Dialogs.DialogWithData<int> {
     [SerializeField]
     private ScalesView scalesView;
 
@@ -31,13 +32,13 @@ public class ScalesDialog : DialogWithData<int> {
         //TODO add proper data handling if needed
     }
 
-    public override async UniTask Show(Action onClose) {
+    public override async UniTask Show(Action onClose, Action<bool> onHideUI) {
         IsSellingAnimation = false;
         //ShowRainingCrops();
         _sellTablet.SetData(SaveLoadManager.CurrentSave.CropsCollectedQueue, scalesView.OnSelectedAmountChange);
         scalesView.Init();
         _sellTablet.Open();
-        await base.Show(onClose);
+        await base.Show(onClose, onHideUI);
     }
 
     protected override async UniTask Close() {
@@ -54,7 +55,7 @@ public class ScalesDialog : DialogWithData<int> {
         }
 
         IsSellingAnimation = true;
-
+        VibrationsUtils.Vibrate(HapticPatterns.PresetType.SoftImpact);
         StartCoroutine(SellCoroutine(crops));
     }
 

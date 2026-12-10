@@ -1,11 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
+using Lofelt.NiceVibrations;
 using TMPro;
 using UI;
 using UnityEngine;
 
-public class RewardDialog : DialogWithData<RewardDialogData> {
+public class RewardDialog :  Dialogs.DialogWithData<RewardDialogData> {
     private RewardDialogData _data;
 
     [SerializeField]
@@ -16,6 +17,9 @@ public class RewardDialog : DialogWithData<RewardDialogData> {
 
     [SerializeField]
     private Sprite _coinRewardIcon;
+    
+    [SerializeField]
+    private CanvasGroup _chestCanvasGroup;
 
     [SerializeField]
     private Animation _chestAnimation, _rewardsAnimation;
@@ -31,6 +35,7 @@ public class RewardDialog : DialogWithData<RewardDialogData> {
     [SerializeField]
     private TextMeshProUGUI _headerText;
     private bool _isShowing;
+    private bool _isOpening;
     public override void SetData(RewardDialogData data) {
         _data = data;
         List<RewardItemView> combinedRewardViews = new List<RewardItemView>();
@@ -56,22 +61,24 @@ public class RewardDialog : DialogWithData<RewardDialogData> {
         }
 
         _clicksNeeded++;
+        _clicksNeeded = Math.Min(_clicksNeeded, 3);
+        
         _clicksMade = 0;
         _isShowing = true;
     }
 
-    public override async UniTask Show(Action onClose) {
+    public override async UniTask Show(Action onClose, Action<bool> onHideUI) {
         UIHud.Instance.ProfileView.Hide();
         _chestAnimation.Play(_chestAppear.name);
 
-        await base.Show(onClose);
+        await base.Show(onClose, onHideUI);
         await UniTask.WaitWhile(() => _chestAnimation.isPlaying);
         _chestAnimation.PlayQueued(_chestIdle.name);
         _isShowing = false;
     }
 
     public void ClickChest() {
-        if (_isShowing) {
+        if (_isShowing || _isOpening) {
             return;
         }
         if (_clicksMade >= _clicksNeeded) {
@@ -79,8 +86,10 @@ public class RewardDialog : DialogWithData<RewardDialogData> {
         }
 
         _clicksMade++;
-
+        VibrationsUtils.Vibrate(HapticPatterns.PresetType.LightImpact);
         if (_clicksMade >= _clicksNeeded) {
+            _isOpening = true;
+            VibrationsUtils.Vibrate(HapticPatterns.PresetType.Success);
             OpenChest();
         } else {
             _chestAnimation.Stop();
@@ -94,7 +103,8 @@ public class RewardDialog : DialogWithData<RewardDialogData> {
         _chestAnimation.Play(_chestClick.name);
         _chestAnimation.PlayQueued(_chestOpen.name);
         await UniTask.WaitWhile(() => _chestAnimation.isPlaying);
-
+        //почему-то сундук иногда застревает в полупрозрачном состоянии
+        _chestCanvasGroup.alpha = 0;
         int rewardsAmount = _data.Reward.Items.Count;
         if (_data.Reward is RewardWithUnlockable) {
             rewardsAmount++;

@@ -1,16 +1,19 @@
 ﻿using System.Collections.Generic;
 using Abstract;
+using JetBrains.Annotations;
 
 public class ZhukovskyAnalyticsManager : PreloadableSingleton<ZhukovskyAnalyticsManager> {
-	
-	public IAnalyticsProvider AnalyticProvider { get; private set; }
-	protected override void OnFirstInit() {
-		base.OnFirstInit();
-		AnalyticProvider = new AnalyticsProviderMock();
-	}
+    [ItemCanBeNull]
+    public List<IAnalyticsProvider> AnalyticProviders { get; private set; } = new List<IAnalyticsProvider>();
 
+    protected override void OnFirstInit() {
+        base.OnFirstInit();
+        AnalyticProviders.Add(new AnalyticsProviderMock());
+    }
 
-	public void SendCustomEvent(string eventName, Dictionary<string, object> data, bool bSendEventBuffer = false) {
-		AnalyticProvider.SendEvent(eventName, data, bSendEventBuffer);
-	}
+    public void SendCustomEvent(string eventName, Dictionary<string, object> data, bool bSendEventBuffer = false) {
+        foreach (IAnalyticsProvider analyticProvider in AnalyticProviders) {
+            analyticProvider.SendEvent(eventName, data, bSendEventBuffer);
+        }
+    }
 }

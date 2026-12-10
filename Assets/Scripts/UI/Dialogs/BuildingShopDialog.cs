@@ -3,14 +3,14 @@ using System.Collections.Generic;
 using System.Linq;
 using Abstract;
 using Cysharp.Threading.Tasks;
-using Localization;
+using ZG_Localization;
 using Managers;
 using ScriptableObjects;
 using Tables;
 using UI;
 using UnityEngine;
 
-public class BuildingShopDialog : DialogWithData<BuildingShopData>, ISoundStarter {
+public class BuildingShopDialog :  Dialogs.DialogWithData<BuildingShopData>, ISoundStarter {
     [Header("Buildings")]
     public Transform BuildingsGrid;
 
@@ -68,9 +68,9 @@ public class BuildingShopDialog : DialogWithData<BuildingShopData>, ISoundStarte
         GenerateToolsButtons();
     }
 
-    public override UniTask Show(Action onClose) {
+    public override UniTask Show(Action onClose, Action<bool> onHideUI) {
         _animation.Play(_idleClip.name);
-        return base.Show(onClose);
+        return base.Show(onClose, onHideUI);
     }
 
     private void GenerateToolsButtons() {

@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using Dialogs;
 using Managers;
 using ScriptableObjects;
 using Tables;
@@ -24,6 +25,15 @@ public class KnowledgeHintsFactory : MonoBehaviour {
         }
     }
 
+    public bool HasHintByUnlockable(string unlockable) {
+        return unlockable switch {
+            nameof(Unlockable.ToolShop) => true,
+            nameof(Unlockable.FoodMarket) => true,
+            nameof(Unlockable.FarmerCommunity) => true,
+            _ => false
+        };
+    }
+    
     public void TryShowHintByUnlockable(string unlockable) {
         switch (unlockable) {
             case nameof(Unlockable.ToolShop):
@@ -49,7 +59,7 @@ public class KnowledgeHintsFactory : MonoBehaviour {
 
     private void ShowToolShopHint() {
         SmartTilemap.Instance.BrobotAnimTilemap.ShowFlyAnimation();
-        UIHud.Instance.ShopsPanel.ToolShopButton.gameObject.SetActive(true);
+        UIHud.Instance.ToolsShopLock.SetInteractable(true);
         UIHud.Instance.SpotlightWithText.ShowSpotlightOnButton(UIHud.Instance.ShopsPanel.ToolShopButton, _toolShopHint, delegate {
             KnowledgeUtils.AddKnowledge(Knowledge.ToolShop); 
             SmartTilemap.Instance.BrobotAnimTilemap.ShowLandAnimation();
@@ -114,7 +124,7 @@ public class KnowledgeHintsFactory : MonoBehaviour {
     
 
     private void ShowFarmerCommunityHint() {
-        if (KnowledgeUtils.HasKnowledge(Knowledge.FarmerCommunity)) {
+        if (KnowledgeUtils.HasKnowledge(Knowledge.FarmerCommunity) || !FarmerCommunityManager.Instance.IsNextFarmLoaded) {
             return;
         }
         SmartTilemap.Instance.BrobotAnimTilemap.ShowFlyAnimation();

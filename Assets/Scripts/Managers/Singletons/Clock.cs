@@ -1,16 +1,19 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using Dialogs;
+using Lofelt.NiceVibrations;
 using Tables;
 using UI;
 using UnityEngine;
 using ZhukovskyGamesPlugin;
+using ZG_Localization;
 
 namespace Managers {
     public class Clock : Singleton<Clock> {
         public const int MAX_ENERGY = 7;
-        private string RefilledEnergiesText => Localization.LocalizationManager.Instance.GetText("energy_refill");
-        private string RefilledEnergyText => Localization.LocalizationManager.Instance.GetText("energy_refill_one");
+        private string RefilledEnergiesText => ZG_Localization.LocalizationManager.Instance.GetText("energy_refill");
+        private string RefilledEnergyText => LocalizationManager.Instance.GetText("energy_refill_one");
 
         private TimeSpan TimespanForRefillOneEnergy => TimeSpan.FromMinutes(ConfigsManager.Instance.CostsConfig.MunitesForOneChargeRefill);
 
@@ -19,6 +22,9 @@ namespace Managers {
         private bool _isAlreadyClicked;
         private Coroutine _realtimeClockCoroutine;
 
+        [SerializeField]
+        private WatchAdRewardView _batteryReward;
+        
         public void TryAddDay() {
             if (!PlayerController.CanInteract) {
                 return;
@@ -37,6 +43,7 @@ namespace Managers {
 
             _isAlreadyClicked = false;
             LoseOneEnergy();
+            VibrationsUtils.Vibrate(HapticPatterns.PresetType.LightImpact);
             TimeManager.Instance.AddDay();
         }
 
@@ -45,23 +52,38 @@ namespace Managers {
                    SaveLoadManager.CurrentSave.ClockEnergy == 0 && KnowledgeUtils.HasKnowledge(Knowledge.NoEnergy);
         }
 
-        private static void ShowNoEnergyAnimation() {
+        private void ShowNoEnergyAnimation() {
             UIHud.Instance.ClockView.ShowZeroTimeAnimation();
             Audio.Instance.PlaySound(Sounds.ZeroEnergy);
 
             if (SaveLoadManager.CurrentSave.ToolBuffsStored.SafeGet(ToolBuff.WeekBattery, 0) > 0) {
                 UIHud.Instance.BackpackAttention.ShowAttention();
             } else if (KnowledgeUtils.HasKnowledge(Knowledge.NoEnergy)) {
-                DialogsManager.Instance.ShowDialogWithData(typeof(WatchAdDialog), new Reward() {
-                    Items = new List<RewardItem>() {
-                        new RewardItem() {
-                            Type = ToolBuff.WeekBattery.ToString(),
-                            Amount = 1
-                        }
-                    }
+                DialogsManager.Instance.ShowDialogWithData(typeof(WatchAdDialog), new WatchAdDialog.Data() {
+                    Reward = OneBatteryReward,
+                    OnClaim = GiveBatteryReward,
+                    Header = ZG_Localization.LocalizationManager.Instance.GetText("battery_ad_header"),
+                    AdId = AdsIds.RewardedBattery,
+                    RewardViewPrefab = _batteryReward
                 });
             }
         }
+
+        private void GiveBatteryReward() {
+            DialogsManager.Instance.ShowDialogWithData(typeof(RewardDialog), new RewardDialogData() {
+                Reward = OneBatteryReward,
+                OnClaim = () => { UIHud.Instance.BackpackAttention.ShowAttention(); }
+            });
+        }
+
+        private static Reward OneBatteryReward => new Reward() {
+            Items = new List<RewardItem>() {
+                new RewardItem() {
+                    Type = nameof(ToolBuff.WeekBattery),
+                    Amount = 1
+                }
+            }
+        };
 
         private IEnumerator ClockRealtimeCoroutine(float timeLeft) {
             float cur = 0;
@@ -100,6 +122,21 @@ namespace Managers {
             UIHud.Instance.ClockView.SetInteractable(false);
 
             SaveLoadManager.SaveGame();
+        }
+
+        public int SecondsToRefillMaxEnergy() {
+            long now = NowTotalMilliseconds;
+            long last = Save.LastClockRefilledTimestamp;
+
+            int missing = MAX_ENERGY - Save.ClockEnergy;
+
+            if (missing == 0) {
+                return 0;
+            }
+
+            return (int)TimeSpan.FromHours(2).TotalSeconds;
+
+            return (int)TimespanForRefillOneEnergy.TotalSeconds * missing;
         }
 
         public static void GenerateEnergy() {

@@ -1,6 +1,9 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using Cysharp.Threading.Tasks;
+using Dialogs;
+using Lofelt.NiceVibrations;
 using ScriptableObjects;
 using Tables;
 using UI;
@@ -23,7 +26,7 @@ namespace Managers {
 
         private UIHud _uiHud => UIHud.Instance;
         private Backpack _backpack => UIHud.Instance.Backpack;
-        private FastPanelScript _fastPanelScript => UIHud.Instance.FastPanelScript;
+        private FastPanel _fastPanelScript => UIHud.Instance.FastPanelScript;
 
         /*****Сохранение и загрузка*****/
 
@@ -31,7 +34,6 @@ namespace Managers {
             SaveLoadManager.CurrentSave.Seeds = new SerializableDictionary<Crop, int>();
             SaveLoadManager.CurrentSave.ToolBuffs = new SerializableDictionary<ToolBuff, int>();
 
-        
             foreach (CropConfig t in CropsTable.Instance.Crops) {
                 SeedsInventory.Add(t.type, 0);
             }
@@ -51,6 +53,7 @@ namespace Managers {
         }
 
         public void SetInventoryWithData() {
+            SaveLoadManager.CurrentSave.ToolBuffs[ToolBuff.Fertilizer] = 0;
             _fastPanelScript.UpdateToolsImages();
 
             UpdateInventoryUI();
@@ -98,7 +101,7 @@ namespace Managers {
             SaveLoadManager.CurrentSave.CropsCollected = list;
             AddCropPoint(-amount);
         }
-        
+
         public bool HasEnoughCrops(int amount) {
             return SaveLoadManager.CurrentSave.CropsCollected.Count >= amount;
         }
@@ -108,6 +111,7 @@ namespace Managers {
             if (SaveLoadManager.CurrentSave.Coins < 0) {
                 SaveLoadManager.CurrentSave.Coins = 0;
             }
+
             _uiHud.CountersView.CoinsCounter.ChangeAmount(amount);
         }
 
@@ -116,7 +120,12 @@ namespace Managers {
                 _uiHud.OpenCroponomButton.SpawnAdditionalXp(amount);
                 amount *= 2;
             }
-          
+
+            if (BoostersManager.Instance.IsDoubleXpActive) {
+                _uiHud.SpawnAdditionalXp(amount);
+                amount *= 2;
+            }
+
             SaveLoadManager.CurrentSave.Xp += amount;
             UIHud.Instance.ProfileView.XpProgressBar.ChangeAmount(amount);
             CheckNewLevelDialog();
@@ -127,23 +136,28 @@ namespace Managers {
                 return;
             }
 
-            RewardWithUnlockable reward = ConfigsManager.Instance.LevelsConfig.LevelRewards[SaveLoadManager.CurrentSave.CurrentLevel].Reward;
-            DialogsManager.Instance.ShowDialogWithData(typeof(NewLevelDialog), SaveLoadManager.CurrentSave.CurrentLevel+1);
+            RewardWithUnlockable rewardWithUnlockable =
+                ConfigsManager.Instance.LevelsConfig.LevelRewards[SaveLoadManager.CurrentSave.CurrentLevel].Reward;
+            DialogsManager.Instance.ShowDialogWithData(typeof(NewLevelDialog), new NewLevelDialog.Data() {
+                newLevel = SaveLoadManager.CurrentSave.CurrentLevel + 1,
+                RewardWithUnlockable = rewardWithUnlockable
+            });
+            Reward onlyReward = new Reward() {
+                Items = rewardWithUnlockable.Items,
+            };
             DialogsManager.Instance.ShowDialogWithData(typeof(RewardDialog), new RewardDialogData() {
-                Reward = reward,
-                OnClaim = OnClaimNewLevel
+                Reward = onlyReward,
+                OnClaim = () => OnClaimNewLevel(rewardWithUnlockable)
             });
         }
 
-        private void OnClaimNewLevel() {
+        private void OnClaimNewLevel(RewardWithUnlockable rewardWithUnlockable) {
             SaveLoadManager.CurrentSave.CurrentLevel++;
             UIHud.Instance.ProfileView.SetData(SaveLoadManager.CurrentSave);
-
+            RewardUtils.ClaimUnlockOnly(rewardWithUnlockable);
             LevelsUtils.TryUnlockAfterLevel();
             SaveLoadManager.SaveGame();
         }
-
-     
 
         /*****Семена*****/
 
@@ -166,7 +180,9 @@ namespace Managers {
                 Instance.AddXp(ConfigsManager.Instance.CostsConfig.XpForBuySeed);
                 AddCoins(-1 * cost);
                 AddSeed(crop, amount);
-                StartCoroutine(SmartTilemap.Instance.HappeningSequence());
+                SmartTilemap.Instance.HappeningSequence().Forget();
+
+                VibrationsUtils.Vibrate(HapticPatterns.PresetType.Selection);
                 return true;
             }
 
@@ -195,7 +211,6 @@ namespace Managers {
         private static void TriggerCollectSeedTypes() {
             int diffSeddTypes = SeedsInventory.Values.Count(c => c > 0);
             QuestsManager.TriggerQuest(QuestTypes.Collect.ToString() + SpecialTargetTypes.CollectNSeedTypes, diffSeddTypes, true);
-            
         }
 
         public void LoseSeed(Crop crop) {
@@ -205,9 +220,10 @@ namespace Managers {
             _fastPanelScript.UpdateSeedFastPanel(crop, SeedsInventory[crop]);
         }
 
-        public IEnumerator WindyDay(SmartTilemap tilemap) {
-            if (GameModeManager.Instance.DisableStrongWind)
-                yield break;
+        public async UniTask WindyDay(SmartTilemap tilemap) {
+            if (GameModeManager.Instance.DisableStrongWind) {
+                return;
+            }
 
             List<Crop> seedsList = new();
             foreach (var seedType in SeedsInventory.Keys) {
@@ -218,17 +234,13 @@ namespace Managers {
 
             SmartTile[] alltiles = tilemap.GetAllTiles();
 
-            List<SmartTile> emptyTiles = new();
-
-            for (int i = 0; i < alltiles.Length; i++)
-                if (alltiles[i].CanBeSeeded())
-                    emptyTiles.Add(alltiles[i]);
+            List<SmartTile> emptyTiles = alltiles.Where(t => t.CanBeSeeded()).ToList();
 
             int whileStopper = 1000;
-            while (seedsList.Count > 0) {
+            while (seedsList.Count > 0 && emptyTiles.Count > 0) {
                 whileStopper--;
                 if (whileStopper < 0) {
-                    UnityEngine.Debug.Log("never use while!");
+                    Debug.LogError("never use while!");
                     break;
                 }
 
@@ -236,16 +248,12 @@ namespace Managers {
                 seedsList.Remove(crop);
                 LoseSeed(crop);
 
-                if (emptyTiles.Count > 0) {
-                    SmartTile tile = emptyTiles[Random.Range(0, emptyTiles.Count)];
-                    emptyTiles.Remove(tile);
-                    yield return StartCoroutine(tile.OnSeeded(crop, 0.2f));
-                }
+                SmartTile tile = emptyTiles[Random.Range(0, emptyTiles.Count)];
+                emptyTiles.Remove(tile);
+                await tile.OnSeeded(crop, 0.2f);
 
-                yield return new WaitForSeconds(0.05f);
+                await UniTask.WaitForSeconds(0.05f);
             }
-
-            yield return false;
         }
 
         /*****Инструменты*****/
@@ -261,23 +269,27 @@ namespace Managers {
             if (!ToolsStored.ContainsKey(buff)) {
                 ToolsStored.Add(buff, 0);
             }
+
             QuestsManager.TriggerQuest(QuestTypes.Collect.ToString() + TargetTypes.Tool, amount);
             QuestsManager.TriggerQuest(QuestTypes.Collect.ToString() + buff, amount);
             ToolsStored[buff] += amount;
             TriggerCollectToolTypes();
             UpdateInventoryUI();
         }
-        
+
         public void AddBuilding(BuildingType type) {
             if (!BuildingsStored.Contains(type)) {
                 BuildingsStored.Add(type);
             }
+
             UpdateInventoryUI();
         }
+
         public void RemoveBuilding(BuildingType type) {
             if (BuildingsStored.Contains(type)) {
                 BuildingsStored.Remove(type);
             }
+
             UpdateInventoryUI();
         }
 
@@ -292,8 +304,11 @@ namespace Managers {
                 ToolsStored.Add(buff, 0);
             }
 
-            ToolsStored[buff]--;
+            if (config.IsInstantUse) {
+                ToolsStored[buff]--;
+            }
 
+            VibrationsUtils.Vibrate(HapticPatterns.PresetType.Success);
             if (!ToolsActivated.ContainsKey(buff)) {
                 ToolsActivated.Add(buff, 0);
             }
@@ -309,6 +324,7 @@ namespace Managers {
 
             switch (buff) {
                 case ToolBuff.Unlimitedwatercan:
+                case ToolBuff.Fertilizer:
                     UIHud.Instance.FastPanelScript.ChangeTool((int)Tool.Watercan);
                     break;
                 case ToolBuff.Doublehoe:
@@ -324,8 +340,7 @@ namespace Managers {
                     UIHud.Instance.FastPanelScript.ChangeTool((int)Tool.Collect);
                     break;
             }
-            
-            
+
             SaveLoadManager.SaveGame();
             UpdateInventoryUI();
         }
@@ -371,6 +386,7 @@ namespace Managers {
             if (type == BuildingType.Sprinkler) {
                 UnlockableUtils.Unlock(BuildingType.SprinklerTarget);
             }
+
             RemoveRandomCollectedCrops(cost);
         }
 
@@ -384,6 +400,17 @@ namespace Managers {
 
         public void UpdateInventoryUI() {
             _backpack.UpdateGrid();
+        }
+
+        public void UseOneFertilizer() {
+            SaveLoadManager.CurrentSave.ToolBuffsStored[ToolBuff.Fertilizer]--;
+            if (SaveLoadManager.CurrentSave.ToolBuffsStored[ToolBuff.Fertilizer] == 0) {
+                SaveLoadManager.CurrentSave.ToolBuffs[ToolBuff.Fertilizer] = 0;
+            }
+
+            _uiHud.FastPanelScript.UpdateToolsImages();
+            _backpack.UpdateGrid();
+            SaveLoadManager.SaveGame();
         }
     }
 }

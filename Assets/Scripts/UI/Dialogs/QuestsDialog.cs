@@ -2,12 +2,13 @@
 using System.Globalization;
 using System.Threading;
 using Cysharp.Threading.Tasks;
-using Localization;
+using ZG_Localization;
 using Managers;
 using TMPro;
+using UI;
 using UnityEngine;
 
-public class QuestsDialog : DialogWithData<QuestsDialogData> {
+public class QuestsDialog :  Dialogs.DialogWithData<QuestsDialogData> {
     [SerializeField]
     private QuestView _mainQuestView, _firstQuestView, _secondQuestView;
 
@@ -46,11 +47,19 @@ public class QuestsDialog : DialogWithData<QuestsDialogData> {
         QuestsUpdateTimer(this.GetCancellationTokenOnDestroy()).Forget();
 
         SetDailyLockedState(!QuestsManager.Instance.IsDailyUnlocked, ConfigsManager.Instance.CostsConfig.LevelToUnlockDaily);
+
+        if (SaveLoadManager.CurrentSave.QuestsData.IsUnseenMainUpdate) {
+            SaveLoadManager.CurrentSave.QuestsData.IsUnseenMainUpdate = false;
+        } else if (QuestsManager.Instance.IsDailyUnlocked && SaveLoadManager.CurrentSave.QuestsData.IsUnseenDailyUpdate) {
+            OpenOther(true);
+            SaveLoadManager.CurrentSave.QuestsData.IsUnseenDailyUpdate = false;
+        }
     }
 
-    public override UniTask Show(Action onClose) {
+    public override UniTask Show(Action onClose, Action<bool> onHideUI) {
         _watchAdForQuestAnimation.Play(_sellBotIdleCLip.name);
-        return base.Show(onClose);
+        UIHud.Instance.QuestsAttention.Hide();
+        return base.Show(onClose, onHideUI);
     }
     
     
@@ -58,7 +67,7 @@ public class QuestsDialog : DialogWithData<QuestsDialogData> {
     private void SetDailyLockedState(bool isLocked, int lvlToUnlock) {
         _dailyLocked.gameObject.SetActive(isLocked);
         _dailyQuestsText.gameObject.SetActive(!isLocked);
-        _dailyQuestsLockedText.text = $"{lvlToUnlock} {LocalizationUtils.L("quests_level")}";
+        _dailyQuestsLockedText.text = $"{lvlToUnlock}";
     }
 
     private async UniTaskVoid QuestsUpdateTimer(CancellationToken cancellationToken) {
@@ -96,13 +105,14 @@ public class QuestsDialog : DialogWithData<QuestsDialogData> {
     public void OpenMain(bool isOn) {
         _mainTab.gameObject.SetActive(isOn);
         _secondaryTab.gameObject.SetActive(!isOn);
+        SaveLoadManager.CurrentSave.QuestsData.IsUnseenMainUpdate = false;
     }
 
     public void OpenOther(bool isOn) {
         if (!QuestsManager.Instance.IsDailyUnlocked) {
             return;
         }
-
+        SaveLoadManager.CurrentSave.QuestsData.IsUnseenDailyUpdate = false;
         _secondaryTab.gameObject.SetActive(isOn);
         _mainTab.gameObject.SetActive(!isOn);
     }
@@ -148,7 +158,7 @@ public class QuestsDialog : DialogWithData<QuestsDialogData> {
         }
 
         _isWatchingAd = true;
-        ZhukovskyAdsManager.Instance.AdsProvider.ShowRewardedAd(AdsIds.RewardedBattery,() => {
+        ZhukovskyAdsManager.Instance.AdsProvider.ShowRewardedAd(AdsIds.RewardedQuestsChange,() => {
             _isWatchingAd = false;
             CloseChangeForAds();
             QuestsManager.Instance.ChangeQuestForAd(_selectedQuestForChange);
@@ -166,7 +176,6 @@ public class QuestsDialog : DialogWithData<QuestsDialogData> {
         if (_isWatchingAd) {
             return UniTask.Delay(0);
         }
-        SaveLoadManager.CurrentSave.QuestsData.IsUnseenUpdate = false;
         QuestsUtils.ChangeTileView(SaveLoadManager.CurrentSave.QuestsData);
         SmartTilemap.Instance.BrobotAnimTilemap.ShowLandAnimation();
         return base.Close();
@@ -180,5 +189,6 @@ public class QuestsDialogData {
     public QuestData FirstQuest, SecondQuest;
     public string LastTimeQuestsUpdated = DateTime.MinValue.ToString(CultureInfo.InvariantCulture);
     public DateTime LastTimeQuestsUpdatedDateTime => DateTime.Parse(LastTimeQuestsUpdated, CultureInfo.InvariantCulture);
-    public bool IsUnseenUpdate;
+    public bool IsUnseenMainUpdate;
+    public bool IsUnseenDailyUpdate;
 }

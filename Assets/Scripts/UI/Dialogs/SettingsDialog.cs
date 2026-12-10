@@ -1,7 +1,9 @@
 ﻿using System;
 using Abstract;
 using Cysharp.Threading.Tasks;
-using Localization;
+using Dialogs;
+using Lofelt.NiceVibrations;
+using ZG_Localization;
 using Managers;
 using ScriptableObjects;
 using TMPro;
@@ -11,7 +13,7 @@ using ZhukovskyGamesPlugin;
 using ZhukovskyGames.DebugBridge;
 
 namespace UI {
-    public class SettingsDialog : DialogWithData<CheatCodeConfigList>, ISoundStarter {
+    public class SettingsDialog : Dialogs.DialogWithData<CheatCodeConfigList>, ISoundStarter {
         public Slider masterSoundSlider, musicSoundSlider, effectsSoundSlider;
         public GameObject ResetButton;
         public DevlogManager Devlog;
@@ -33,10 +35,10 @@ namespace UI {
         private SettingsData SettingsData => SaveLoadManager.CurrentSave.SettingsData;
         private SettingsData _unchangedData;
 
-        public override UniTask Show(Action onClose) {
+        public override UniTask Show(Action onClose, Action<bool> onHideUI) {
             UIHud.Instance.ProfileView.Hide();
             _countryImage.sprite = _languageSprites[LocalizationManager.Instance.CurrentLanguage];
-            return base.Show(onClose);
+            return base.Show(onClose, onHideUI);
         }
 
         public override void SetData(CheatCodeConfigList data) {
@@ -85,6 +87,12 @@ namespace UI {
             Settings.Instance.ChangeSettings(SettingsData);
             Audio.Instance.ChangeVolume(SettingsData.MasterVolume, SettingsData.MusicVolume, SettingsData.EffectsVolume);
             SaveLoadManager.SaveGame();
+        }
+
+        public void SetVibrations(bool isOn) {
+            SaveLoadManager.CurrentSave.SettingsData.Vibrations = isOn;
+            VibrationsUtils.SetVibrations(isOn);
+            
         }
 
         public void ClearSave() {

@@ -1,3 +1,4 @@
+using Dialogs;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -11,6 +12,8 @@ public class ProfileView : MonoBehaviour {
 
     [SerializeField]
     private Image _levelIcon;
+    
+    public Image LevelIcon => _levelIcon;
 
     public bool IsLockedByFtue;
 

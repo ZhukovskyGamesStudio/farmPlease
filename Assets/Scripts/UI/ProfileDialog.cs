@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
-using Localization;
+using ZG_Localization;
 using Managers;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class ProfileDialog : DialogWithData<ProfileDialogData> {
+public class ProfileDialog :  Dialogs.DialogWithData<ProfileDialogData> {
     [SerializeField]
     private TMP_InputField _nicknameInput;
 
@@ -32,7 +32,7 @@ public class ProfileDialog : DialogWithData<ProfileDialogData> {
         _data = data;
     }
 
-    public override async UniTask Show(Action onClose) {
+    public override async UniTask Show(Action onClose, Action<bool> onHideUI) {
         _nicknameInput.SetTextWithoutNotify(SaveLoadManager.CurrentSave.Nickname);
         _cropsCollectedText.text = SaveLoadManager.CurrentSave.CropPoints.ToString();
         _coinsText.text = SaveLoadManager.CurrentSave.Coins.ToString();
@@ -44,7 +44,7 @@ public class ProfileDialog : DialogWithData<ProfileDialogData> {
         SetLevelProgress();
 
         SetRewards();
-        await base.Show(onClose);
+        await base.Show(onClose, onHideUI);
     }
 
     private void SetLevelProgress() {

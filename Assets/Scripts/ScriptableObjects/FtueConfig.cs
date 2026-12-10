@@ -1,8 +1,11 @@
 ﻿using UnityEngine;
-
+using ZG_Localization;
 namespace ScriptableObjects {
     [CreateAssetMenu(fileName = "FtueConfig", menuName = "Scriptable Objects/FtueConfig", order = 6)]
     public class FtueConfig : ScriptableObject {
+        [LocalizationKey("Ftue")]
+        public string RocketSpeak;
+        
         [LocalizationKey("Ftue")]
         public string StartHintLoc;
         [LocalizationKey("Ftue")]

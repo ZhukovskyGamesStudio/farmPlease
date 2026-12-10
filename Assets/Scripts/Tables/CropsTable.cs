@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Abstract;
+using Cysharp.Threading.Tasks;
 using ScriptableObjects;
 using UI;
 using UnityEngine;
@@ -11,6 +12,8 @@ namespace Tables {
         public CropConfig[] Crops;
 
         public FlyingCropFx FlyingCropFxPrefab;
+        public FlyingCoinFx FlyingCoinFxPrefab;
+        public FlyingXpFx FlyingXpFxPrefab;
         public override int InitPriority => -10000;
         public static CropConfig CropByType(Crop type) {
             foreach (CropConfig t in Instance.Crops)
@@ -28,6 +31,14 @@ namespace Tables {
             return false;
         }
         public static List<Crop> CropsTypes=> Instance.Crops.Select(t => t.type).ToList();
+        
+        public async UniTask LoadCropsAsync() {
+            Crops = Resources.LoadAll<CropConfig>("Configs/Crops");
+            FlyingCropFxPrefab = Resources.Load<FlyingCropFx>("Fx/FlyingCropFx");
+            FlyingCoinFxPrefab = Resources.Load<FlyingCoinFx>("Fx/FlyingCoinFx");
+            FlyingXpFxPrefab = Resources.Load<FlyingXpFx>("Fx/FlyingXpFx");
+            await UniTask.Yield();
+        }
     }
 
     [Serializable]

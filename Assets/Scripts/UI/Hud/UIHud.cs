@@ -1,5 +1,7 @@
-﻿using System.Linq;
+﻿using System;
+using System.Linq;
 using Abstract;
+using Dialogs;
 using Managers;
 using Tables;
 using UnityEngine;
@@ -12,14 +14,14 @@ namespace UI {
         public Transform CenterFarmTransform, QuestboardTransform;
         public BatteryView BatteryView;
         public ScreenEffect screenEffect;
-        public FastPanelScript FastPanelScript;
+        public FastPanel FastPanelScript;
         public TimePanel TimePanel;
         public Backpack Backpack;
         public ShopsPanel ShopsPanel;
         public Button QuestsInvisibleButton;
 
         public GameObject CroponomButton;
-        public AttentionView CroponomAttention, BackpackAttention;
+        public AttentionView CroponomAttention, BackpackAttention, QuestsAttention;
         public OpenCroponomButtonView OpenCroponomButton;
 
         public GameObject HammerToolButton;
@@ -42,6 +44,33 @@ namespace UI {
         public OtherFarmUI OtherFarmUI;
         public OpenRealShopButtonView OpenRealShopButton;
         public OpenNoAdsButtonView OpenNoAdsButtonView;
+
+        [SerializeField]
+        private CounterChangeFx _changeUpFx;
+        [SerializeField]
+        private Transform _fxContainer;
+        [SerializeField]
+        private Sprite _xpIcon;
+        
+        public LockView ToolsShopLock;
+   
+        public GameObject DoubleXpBooster;
+        public GoldenTimer DoubleXpTimer;
+
+        private void Start() {
+            Dialogs.DialogsManager.Instance.OnHideUI += OnDialogShowHide;
+
+            int lvl = ConfigsManager.Instance.LevelsConfig.LevelRewards.FindIndex(r => r.Reward.Unlockable == nameof(Unlockable.ToolShop)) + 1;
+            ToolsShopLock.SetLevelToUnlock(lvl + 1);
+        }
+
+        private void OnDialogShowHide(bool isShow) {
+            if (isShow) {
+                ProfileView.Hide();
+            } else {
+                ProfileView.Show();
+            }
+        }
 
         public void ClosePanel() {
             if (Backpack.isOpen)
@@ -79,18 +108,19 @@ namespace UI {
             }
         }
 
-        public void OpenMarketPlace() {
-            ShopsPanel.ToolShopButton.GetComponent<Button>().interactable = true;
-            ShopsPanel.SeedShopButton.GetComponent<Button>().interactable = false;
-        }
-
-        public void CloseMarketPlace() {
-            ShopsPanel.ToolShopButton.GetComponent<Button>().interactable = false;
-            ShopsPanel.SeedShopButton.GetComponent<Button>().interactable = true;
-        }
-
         public void OpenCroponom() {
-            UIHud.Instance.Croponom.Open();
+            string page = SaveLoadManager.CurrentSave.LastCroponomPage;
+            if (string.IsNullOrEmpty(page)) {
+                page = nameof(Crop.Tomato);
+            }
+
+            if (SaveLoadManager.CurrentSave.UnseenCroponomPages.Count > 0) {
+                page = SaveLoadManager.CurrentSave.UnseenCroponomPages.FirstOrDefault();
+            } else {
+                Instance.CroponomAttention.Hide();
+            }
+
+            Instance.Croponom.OpenOnPage(page);
         }
 
         public void OpenSettings() {
@@ -101,8 +131,7 @@ namespace UI {
             SceneManager.LoadScene(sceneName);
         }
 
-        public void GlobalRecordsButton() {
-        }
+        public void GlobalRecordsButton() { }
 
         public void SetBuildingPanelState(bool isActive) {
             BuildingPanel.gameObject.SetActive(isActive);
@@ -126,14 +155,13 @@ namespace UI {
             } else {
                 SmartTilemap.Instance.BrobotAnimTilemap.ShowLandAnimation();
             }
-            
         }
 
         public void UpdateLockedUI() {
             TimePanel.gameObject.SetActive(KnowledgeUtils.HasKnowledge(Knowledge.Weather));
-            ShopsPanel.ToolShopButton.gameObject.SetActive(UnlockableUtils.HasUnlockable(Unlockable.ToolShop.ToString()));
+            ToolsShopLock.SetInteractable(UnlockableUtils.HasUnlockable(nameof(Unlockable.ToolShop)));
 
-            var buildindsUnlocked = UnlockableUtils.HasUnlockable(Unlockable.FoodMarket.ToString());
+            var buildindsUnlocked = UnlockableUtils.HasUnlockable(nameof(Unlockable.FoodMarket));
             var isTodayFoodmarket = TimeManager.Instance.IsTodayFoodMarket();
             ShopsPanel.BuildingShopButton.gameObject.SetActive(buildindsUnlocked && isTodayFoodmarket);
 
@@ -145,6 +173,15 @@ namespace UI {
 
         public void OpenQuests() {
             QuestsManager.Instance.OpenQuestsDialog();
+        }
+        
+        
+        public void SpawnAdditionalXp(int amount) {
+            if (DialogsManager.Instance.IsDialogShown) {
+                return;
+            }
+            CounterChangeFx fx = Instantiate(_changeUpFx, DoubleXpBooster.transform.position, Quaternion.identity,_fxContainer);
+            fx.Init(_xpIcon, amount);
         }
     }
 }

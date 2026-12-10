@@ -1,6 +1,6 @@
 using Tables;
 using UnityEngine;
-
+using ZG_Localization;
 namespace ScriptableObjects
 {
     [CreateAssetMenu(fileName = "Crop", menuName = "Scriptable Objects/Crop", order = 2)]
@@ -22,5 +22,8 @@ namespace ScriptableObjects
         public int buyAmount;
         public int Rarity;
         public override string GetUnlockable() => type.ToString();
+        public override int GetPageIndex() {
+            return (int)type;
+        }
     }
 }

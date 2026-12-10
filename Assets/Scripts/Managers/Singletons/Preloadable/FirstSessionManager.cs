@@ -2,7 +2,8 @@
 using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
-using Localization;
+using Dialogs;
+using ZG_Localization;
 using ScriptableObjects;
 using Tables;
 using UI;
@@ -19,12 +20,6 @@ namespace Managers {
 		private int _curFtueStep;
 		private bool _isWaitingForStepEnd;
 		private CancellationTokenSource _endFtueCts = new CancellationTokenSource();
-
-		private void Update() {
-			if (BridgeInput.GetKeyDown(KeyCode.RightShift)) {
-				SceneManager.LoadScene(SceneManager.GetActiveScene().name);
-			}
-		}
 
 		public void TryStartFtue() {
 			bool isFirstSession = !KnowledgeUtils.HasKnowledge(Knowledge.Training);
@@ -58,15 +53,28 @@ namespace Managers {
 			DisableUiParts();
 
 			PlayerController.Instance.ChangeTool(Tool.Collect);
+			
+			var planetD =
+				DialogsManager.Instance.ShowDialogWithData(typeof(PlanetDialog), new PlanetDialog.Data { IsRocketCutscene = true }) as
+					PlanetDialog;
+			SendTutorialCustomEvent("01_cutscene");
+			await UniTask.WaitForSeconds(1);
+			await UniTask.WaitWhile(() => planetD.IsShowing);
+			SendTutorialCustomEvent("02_cutscene");
+			await planetD.ShowRocketSpeakCutscene(LocalizationUtils.L(FtueConfig.RocketSpeak), true);
+			await planetD.ContinueCutscene();
+			SendTutorialCustomEvent("03_cutscene");
+			await UniTask.WaitWhile(()=> planetD != null);
+			SendTutorialCustomEvent("00_planet");
 			await ShowSpeakingBot(LocalizationUtils.L(FtueConfig.StartHintLoc));
 			await ChangeSpeakingBot(LocalizationUtils.L(FtueConfig.StartHint2Loc), true);
 
 			await ShowHoeSpotlight();
 			await ShowDoHoeSpotlight();
-			SendTutorialCustomeEvent("01_hoe");
+			SendTutorialCustomEvent("01_hoe");
 			await ShowEnergySpotlight();
 			await ShowClockSpotlight(FtueConfig.ClockHint);
-			SendTutorialCustomeEvent("02_clock");
+			SendTutorialCustomEvent("02_clock");
 
 			ShowBackpackSpotlight();
 			await UniTask.WaitWhile(() => _isWaitingForStepEnd);
@@ -77,29 +85,29 @@ namespace Managers {
 			UIHud.Instance.BackpackAttention.Hide();
 			await ShowDoSeedSpotlight();
 			await ShowClockSpotlight(FtueConfig.ClockHint2);
-			SendTutorialCustomeEvent("03_seeds");
+			SendTutorialCustomEvent("03_seeds");
 			ShowWaterSpotlight();
 			await UniTask.WaitWhile(() => _isWaitingForStepEnd);
 			await ShowDoWaterSpotlight();
 
 			//await ShowClockLostEnergySpotlight();
 			await ShowDoWaterAgainSpotlight();
-			SendTutorialCustomeEvent("04_water");
+			SendTutorialCustomEvent("04_water");
 			ShowScytheSpotlight();
 			await UniTask.WaitWhile(() => _isWaitingForStepEnd);
 
 			await ShowDoScytheSpotlight();
-			SendTutorialCustomeEvent("05_scythe");
+			SendTutorialCustomEvent("05_scythe");
 			await ShowScalesSpotlight();
 			await ShowSelectAllSpotlight();
 			await ShowSellSpotlight();
 			await ShowCloseScalesSpotlight();
-			SendTutorialCustomeEvent("06_sellCrops");
+			SendTutorialCustomEvent("06_sellCrops");
 			await ShowSeedShopSpotlight();
 			await ShowBuyTomatoSpotlight();
 			//await (ShowBuyEggplantSpotlight());
 			await ShowCloseSeedShopSpotlight();
-			SendTutorialCustomeEvent("07_seedShop");
+			SendTutorialCustomEvent("07_seedShop");
 
 			//await (ShowCroponomSpotlight());
 
@@ -110,8 +118,9 @@ namespace Managers {
 			SaveLoadManager.CurrentSave.IsEditor = true;
 #endif
 			EndFtue();
+			UIHud.Instance.QuestsAttention.ShowAttention();
 			await ShowGetNextLevelSpotlight();
-			SendTutorialCustomeEvent("08_quests");
+			SendTutorialCustomEvent("08_quests");
 			
 			_endFtueCts.Cancel();
 			_endFtueCts.Dispose();
@@ -188,7 +197,7 @@ namespace Managers {
 		private static void AddQuestboard() {
 			QuestsUtils.PlaceQuestBoard();
 			SmartTilemap.Instance.GenerateTilesWithData(SaveLoadManager.CurrentSave.TilesData);
-			SaveLoadManager.CurrentSave.QuestsData.IsUnseenUpdate = true;
+			SaveLoadManager.CurrentSave.QuestsData.IsUnseenMainUpdate = true;
 			QuestsUtils.ChangeTileView(SaveLoadManager.CurrentSave.QuestsData);
 		}
 
@@ -196,9 +205,9 @@ namespace Managers {
 			_isWaitingForStepEnd = false;
 		}
 
-		private async UniTask ShowSpeakingBot(string hintText, bool isHidingAfter = false) {
+		private async UniTask ShowSpeakingBot(string hintText, bool isHidingAfter = false, bool isShadow = true) {
 			_isWaitingForStepEnd = true;
-			UIHud.Instance.KnowledgeCanSpeak.ShowSpeak(hintText, StepEnded, isHidingAfter);
+			UIHud.Instance.KnowledgeCanSpeak.ShowSpeak(hintText, StepEnded, isHidingAfter, isShadow);
 			var delay = UniTask.Delay(TimeSpan.FromSeconds(FtueConfig.AutoSkipAfterSeconds));
 			var waitForTap = UniTask.WaitWhile(() => _isWaitingForStepEnd);
 			await UniTask.WhenAny(delay, waitForTap);
@@ -363,17 +372,21 @@ namespace Managers {
 
 		private async UniTask ShowDoWaterAgainSpotlight() {
 			_isWaitingForStepEnd = true;
-
+		
 			UIHud.Instance.SpotlightWithText.ShowSpotlight(GetFarmCenterSpotlight(),
 				FtueConfig.DoWaterAgainHint, StepEnded, false);
+			UIHud.Instance.SpotlightWithText.ShowFinger(UIHud.Instance.ClockView.transform.position);
 			UIHud.Instance.ClockView.IsLockedByFtue = false;
 			await UniTask.WaitWhile(() => SaveLoadManager.CurrentSave.Energy == 0);
 			UIHud.Instance.ClockView.IsLockedByFtue = true;
+			UIHud.Instance.SpotlightWithText.HideFinger();
 			UIHud.Instance.ClockView.GetComponent<Button>().interactable = false;
 			await UniTask.Delay(100);
 			await UniTask.WaitWhile(() => SaveLoadManager.CurrentSave.Energy > 0);
 			StepEnded();
 			await UniTask.WaitWhile(() => _isWaitingForStepEnd);
+			
+			
 		}
 
 		private async UniTask ShowScalesSpotlight() {
@@ -443,10 +456,13 @@ namespace Managers {
 			_isWaitingForStepEnd = true;
 			await UniTask.Delay(1500);
 			var seedShopDialog = Object.FindAnyObjectByType<SeedShopDialog>();
+			
 			UIHud.Instance.SpotlightWithText.ShowSpotlight(seedShopDialog.FirstBagCanvas.transform,
 				FtueConfig.BuyTomatoHint, StepEnded, false);
+			UIHud.Instance.SpotlightWithText.ShowFinger(seedShopDialog.FirstBagCanvas.transform.position);
 			await UniTask.WaitWhile(() => SaveLoadManager.CurrentSave.Seeds[Crop.Tomato] < 12);
 			UIHud.Instance.SpotlightWithText.Hide();
+			UIHud.Instance.SpotlightWithText.HideFinger();
 			await UniTask.WaitWhile(() => _isWaitingForStepEnd);
 		}
 
@@ -476,7 +492,7 @@ namespace Managers {
 			await UniTask.WaitWhile(() => _isWaitingForStepEnd);
 		}
 
-		private void SendTutorialCustomeEvent(string step) {
+		private void SendTutorialCustomEvent(string step) {
 			ZhukovskyAnalyticsManager.Instance.SendCustomEvent("tutorial", new Dictionary<string, object> {
 				{ "step_name", step }
 			}, true);

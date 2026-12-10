@@ -1,6 +1,7 @@
 #if UNITY_EDITOR || DEVELOPMENT_BUILD || DEBUG_BRIDGE
 using System.Collections.Generic;
 using System.Reflection;
+using Dialogs;
 using Managers;
 using UnityEngine;
 using UnityEngine.SceneManagement;

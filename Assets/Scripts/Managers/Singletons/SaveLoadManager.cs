@@ -4,7 +4,7 @@ using System.Globalization;
 using System.Linq;
 using Abstract;
 using Cysharp.Threading.Tasks;
-using Localization;
+using ZG_Localization;
 using Tables;
 using UnityEngine;
 using ZhukovskyGames.DebugBridge;
@@ -28,8 +28,8 @@ namespace Managers {
 
         protected override void OnFirstInit() {
             base.OnFirstInit();
-            LoadGame();
         }
+        
 
         public string StartSequence() {
             _isWaitingSequence = true;
@@ -60,6 +60,7 @@ namespace Managers {
         }
 
         private static void RewriteGameSavedData() {
+            //TODO optimize
             string jsonData = GenerateJsonString();
             PlayerPrefs.SetString(SaveKey, jsonData);
         }
