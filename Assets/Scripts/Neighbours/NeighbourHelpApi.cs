@@ -43,6 +43,22 @@ namespace Neighbours {
         }
 
         [Serializable]
+        public class Leader {
+            public string playerId, nickname;
+            public int helps;
+        }
+
+        [Serializable]
+        private class LeadersResponse {
+            public List<Leader> leaders = new();
+        }
+
+        public static async UniTask<List<Leader>> GetLeadersAsync() {
+            (long code, string text) = await SendAsync("GET", $"{BaseUrl}/help/leaders", null);
+            return code == 200 ? TryParse<LeadersResponse>(text)?.leaders : null;
+        }
+
+        [Serializable]
         private class ErrorResponse {
             public string error;
         }

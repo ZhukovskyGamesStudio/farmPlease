@@ -17,6 +17,9 @@ namespace Expeditions {
         public static readonly Color Accent = new(0.98f, 0.78f, 0.25f);
         public static readonly Color Green = new(0.45f, 0.78f, 0.35f);
         public static readonly Color Grey = new(0.55f, 0.55f, 0.6f);
+        public static readonly Color Red = new(0.9f, 0.3f, 0.3f);
+        public static readonly Color Pink = new(0.85f, 0.48f, 0.73f);
+        public static readonly Color Night = new(0.08f, 0.08f, 0.16f, 0.95f);
 
         private static ExpeditionsArt Art => ExpeditionsArt.Instance;
 

@@ -1,55 +1,281 @@
 {
   "FirstTripMinutes": 1,
   "UnlockLevel": 1,
-  "HudButton": { "AnchorX": 1, "AnchorY": 0.5, "X": -12, "Y": -24.5 },
+  "HudButton": {
+    "AnchorX": 1,
+    "AnchorY": 0.5,
+    "X": -12,
+    "Y": -24.5
+  },
   "Regions": [
     {
       "Id": "rocks",
       "NameRu": "Скалы",
       "NameEn": "Rocks",
-      "DescRu": "Батарейки и монеты",
-      "DescEn": "Batteries and coins",
-      "MinLevel": 1,
+      "DescRu": "Камень, металл, батарейки",
+      "DescEn": "Stone, metal, batteries",
+      "MinLevel": 0,
       "Biome": "Rocks",
       "MapX": 28,
       "MapY": 12,
       "Trips": [
         {
-          "Id": "short", "Minutes": 10, "Xp": 3,
-          "Layout": ["###", "###", "aaa"],
-          "Locks": [{ "Group": "a", "Crop": "Tomato" }],
+          "Id": "short",
+          "Minutes": 10,
+          "Xp": 3,
+          "Layout": [
+            "###",
+            "###",
+            "aaa"
+          ],
+          "Locks": [
+            {
+              "Group": "a",
+              "Crop": "Tomato"
+            }
+          ],
           "Loot": [
-            { "Type": "Coins", "Amount": 1, "W": 1, "H": 1, "Weight": 40 },
-            { "Type": "Seed", "Amount": 2, "W": 1, "H": 1, "Weight": 25 },
-            { "Type": "WeekBattery", "Amount": 1, "W": 1, "H": 2, "Weight": 12 }
+            {
+              "Type": "Coins",
+              "Amount": 1,
+              "W": 1,
+              "H": 1,
+              "Weight": 40
+            },
+            {
+              "Type": "Seed",
+              "Amount": 2,
+              "W": 1,
+              "H": 1,
+              "Weight": 25
+            },
+            {
+              "Type": "WeekBattery",
+              "Amount": 1,
+              "W": 1,
+              "H": 2,
+              "Weight": 12
+            },
+            {
+              "Type": "mat:stone",
+              "Amount": 2,
+              "W": 1,
+              "H": 1,
+              "Weight": 30
+            },
+            {
+              "Type": "mat:metal",
+              "Amount": 1,
+              "W": 1,
+              "H": 1,
+              "Weight": 15
+            }
           ]
         },
         {
-          "Id": "medium", "Minutes": 120, "Xp": 10,
-          "Layout": ["####", "#bb#", "#bb#", "####", "aaaa"],
-          "Locks": [{ "Group": "a", "Crop": "Tomato" }, { "Group": "b", "Crop": "Dandellion" }],
+          "Id": "medium",
+          "Minutes": 120,
+          "Xp": 10,
+          "Layout": [
+            "####",
+            "#bb#",
+            "#bb#",
+            "####",
+            "aaaa"
+          ],
+          "Locks": [
+            {
+              "Group": "a",
+              "Crop": "Tomato"
+            },
+            {
+              "Group": "b",
+              "Crop": "Dandellion"
+            }
+          ],
           "Loot": [
-            { "Type": "Coins", "Amount": 2, "W": 1, "H": 1, "Weight": 30 },
-            { "Type": "Seed", "Amount": 2, "W": 1, "H": 1, "Weight": 30 },
-            { "Type": "WeekBattery", "Amount": 1, "W": 1, "H": 2, "Weight": 12 },
-            { "Type": "Seed", "Amount": 5, "W": 2, "H": 1, "Weight": 10 },
-            { "Type": "Coins", "Amount": 15, "W": 2, "H": 2, "Weight": 25 },
-            { "Type": "Tool", "Amount": 1, "W": 2, "H": 1, "Weight": 5 }
+            {
+              "Type": "Coins",
+              "Amount": 2,
+              "W": 1,
+              "H": 1,
+              "Weight": 30
+            },
+            {
+              "Type": "Seed",
+              "Amount": 2,
+              "W": 1,
+              "H": 1,
+              "Weight": 30
+            },
+            {
+              "Type": "WeekBattery",
+              "Amount": 1,
+              "W": 1,
+              "H": 2,
+              "Weight": 12
+            },
+            {
+              "Type": "Seed",
+              "Amount": 5,
+              "W": 2,
+              "H": 1,
+              "Weight": 10
+            },
+            {
+              "Type": "Coins",
+              "Amount": 15,
+              "W": 2,
+              "H": 2,
+              "Weight": 25
+            },
+            {
+              "Type": "Tool",
+              "Amount": 1,
+              "W": 2,
+              "H": 1,
+              "Weight": 5
+            },
+            {
+              "Type": "mat:stone",
+              "Amount": 3,
+              "W": 1,
+              "H": 1,
+              "Weight": 25
+            },
+            {
+              "Type": "mat:metal",
+              "Amount": 2,
+              "W": 1,
+              "H": 1,
+              "Weight": 20
+            },
+            {
+              "Type": "mat:part",
+              "Amount": 1,
+              "W": 2,
+              "H": 1,
+              "Weight": 8
+            },
+            {
+              "Type": "note",
+              "Amount": 1,
+              "W": 1,
+              "H": 1,
+              "Weight": 6
+            }
           ]
         },
         {
-          "Id": "long", "Minutes": 480, "Xp": 25,
-          "Layout": ["c#####c", "c#bbb#c", "c#bbb#c", "c#####c", ".aaaaa."],
-          "Locks": [{ "Group": "a", "Crop": "Eggplant" }, { "Group": "b", "Crop": "Tomato" }, { "Group": "c", "Crop": "Dandellion" }],
+          "Id": "long",
+          "Minutes": 480,
+          "Xp": 25,
+          "Layout": [
+            "c#####c",
+            "c#bbb#c",
+            "c#bbb#c",
+            "c#####c",
+            ".aaaaa."
+          ],
+          "Locks": [
+            {
+              "Group": "a",
+              "Crop": "Eggplant"
+            },
+            {
+              "Group": "b",
+              "Crop": "Tomato"
+            },
+            {
+              "Group": "c",
+              "Crop": "Dandellion"
+            }
+          ],
           "Loot": [
-            { "Type": "Coins", "Amount": 3, "W": 1, "H": 1, "Weight": 30 },
-            { "Type": "Seed", "Amount": 3, "W": 1, "H": 1, "Weight": 30 },
-            { "Type": "WeekBattery", "Amount": 1, "W": 1, "H": 2, "Weight": 10 },
-            { "Type": "Seed", "Amount": 6, "W": 2, "H": 1, "Weight": 12 },
-            { "Type": "Coins", "Amount": 20, "W": 2, "H": 2, "Weight": 20 },
-            { "Type": "RareSeed", "Amount": 3, "W": 2, "H": 2, "Weight": 10 },
-            { "Type": "Coins", "Amount": 50, "W": 3, "H": 3, "Weight": 30 },
-            { "Type": "Tool", "Amount": 1, "W": 2, "H": 1, "Weight": 6 }
+            {
+              "Type": "Coins",
+              "Amount": 3,
+              "W": 1,
+              "H": 1,
+              "Weight": 30
+            },
+            {
+              "Type": "Seed",
+              "Amount": 3,
+              "W": 1,
+              "H": 1,
+              "Weight": 30
+            },
+            {
+              "Type": "WeekBattery",
+              "Amount": 1,
+              "W": 1,
+              "H": 2,
+              "Weight": 10
+            },
+            {
+              "Type": "Seed",
+              "Amount": 6,
+              "W": 2,
+              "H": 1,
+              "Weight": 12
+            },
+            {
+              "Type": "Coins",
+              "Amount": 20,
+              "W": 2,
+              "H": 2,
+              "Weight": 20
+            },
+            {
+              "Type": "RareSeed",
+              "Amount": 3,
+              "W": 2,
+              "H": 2,
+              "Weight": 10
+            },
+            {
+              "Type": "Coins",
+              "Amount": 50,
+              "W": 3,
+              "H": 3,
+              "Weight": 30
+            },
+            {
+              "Type": "Tool",
+              "Amount": 1,
+              "W": 2,
+              "H": 1,
+              "Weight": 6
+            },
+            {
+              "Type": "mat:stone",
+              "Amount": 4,
+              "W": 1,
+              "H": 1,
+              "Weight": 20
+            },
+            {
+              "Type": "mat:metal",
+              "Amount": 3,
+              "W": 1,
+              "H": 1,
+              "Weight": 20
+            },
+            {
+              "Type": "mat:part",
+              "Amount": 2,
+              "W": 2,
+              "H": 1,
+              "Weight": 12
+            },
+            {
+              "Type": "note",
+              "Amount": 1,
+              "W": 1,
+              "H": 1,
+              "Weight": 10
+            }
           ]
         }
       ],
@@ -68,54 +294,294 @@
         "The bot picked up a bolt. The bolt turned out to be someone's passport.",
         "The canyon echo mocked the bot. The bot took offence.",
         "The local dust sneezed. The bot said bless you."
-      ]
+      ],
+      "Base": {
+        "Id": "workshop",
+        "NameRu": "Мастерская",
+        "NameEn": "Workshop",
+        "Sprite": "base_workshop",
+        "DescRu": "Чинит обломки ракеты в инструменты.",
+        "DescEn": "Turns rocket scrap into tools.",
+        "Input": [
+          {
+            "Id": "metal",
+            "Amount": 2
+          }
+        ],
+        "Output": "Tool",
+        "Levels": [
+          {
+            "Cost": [
+              {
+                "Id": "stone",
+                "Amount": 6
+              },
+              {
+                "Id": "metal",
+                "Amount": 3
+              }
+            ],
+            "OutputAmount": 1
+          },
+          {
+            "Cost": [
+              {
+                "Id": "stone",
+                "Amount": 12
+              },
+              {
+                "Id": "metal",
+                "Amount": 8
+              },
+              {
+                "Id": "part",
+                "Amount": 3
+              }
+            ],
+            "OutputAmount": 2
+          }
+        ]
+      }
     },
     {
       "Id": "forest",
       "NameRu": "Чаща",
       "NameEn": "Thicket",
-      "DescRu": "Семена, много семян",
-      "DescEn": "Seeds, lots of seeds",
+      "DescRu": "Семена и древесина. Лук отпугивает хищные растения",
+      "DescEn": "Seeds and wood. Onions scare off carnivorous plants",
       "MinLevel": 2,
       "Biome": "Forest",
       "MapX": -24,
       "MapY": 20,
       "Trips": [
         {
-          "Id": "short", "Minutes": 10, "Xp": 3,
-          "Layout": ["##a", "##a", "##."],
-          "Locks": [{ "Group": "a", "Crop": "Dandellion" }],
+          "Id": "short",
+          "Minutes": 10,
+          "Xp": 3,
+          "Layout": [
+            "##a",
+            "##a",
+            "##."
+          ],
+          "Locks": [
+            {
+              "Group": "a",
+              "Crop": "Dandellion"
+            }
+          ],
           "Loot": [
-            { "Type": "Seed", "Amount": 2, "W": 1, "H": 1, "Weight": 50 },
-            { "Type": "Coins", "Amount": 1, "W": 1, "H": 1, "Weight": 20 },
-            { "Type": "Seed", "Amount": 4, "W": 2, "H": 1, "Weight": 15 }
+            {
+              "Type": "Seed",
+              "Amount": 2,
+              "W": 1,
+              "H": 1,
+              "Weight": 50
+            },
+            {
+              "Type": "Coins",
+              "Amount": 1,
+              "W": 1,
+              "H": 1,
+              "Weight": 20
+            },
+            {
+              "Type": "Seed",
+              "Amount": 4,
+              "W": 2,
+              "H": 1,
+              "Weight": 15
+            },
+            {
+              "Type": "mat:wood",
+              "Amount": 2,
+              "W": 1,
+              "H": 1,
+              "Weight": 30
+            }
           ]
         },
         {
-          "Id": "medium", "Minutes": 120, "Xp": 10,
-          "Layout": ["aa##", "aa##", "####", "..bb"],
-          "Locks": [{ "Group": "a", "Crop": "Dandellion" }, { "Group": "b", "Crop": "Eggplant" }],
+          "Id": "medium",
+          "Minutes": 120,
+          "Xp": 10,
+          "Layout": [
+            "aa##",
+            "aa##",
+            "####",
+            "..bb"
+          ],
+          "Locks": [
+            {
+              "Group": "a",
+              "Crop": "Dandellion"
+            },
+            {
+              "Group": "b",
+              "Crop": "Eggplant"
+            }
+          ],
           "Loot": [
-            { "Type": "Seed", "Amount": 2, "W": 1, "H": 1, "Weight": 40 },
-            { "Type": "Coins", "Amount": 2, "W": 1, "H": 1, "Weight": 15 },
-            { "Type": "Seed", "Amount": 5, "W": 2, "H": 1, "Weight": 15 },
-            { "Type": "RareSeed", "Amount": 2, "W": 1, "H": 2, "Weight": 10 },
-            { "Type": "RareSeed", "Amount": 5, "W": 2, "H": 2, "Weight": 20 },
-            { "Type": "Tool", "Amount": 1, "W": 2, "H": 1, "Weight": 5 }
+            {
+              "Type": "Seed",
+              "Amount": 2,
+              "W": 1,
+              "H": 1,
+              "Weight": 40
+            },
+            {
+              "Type": "Coins",
+              "Amount": 2,
+              "W": 1,
+              "H": 1,
+              "Weight": 15
+            },
+            {
+              "Type": "Seed",
+              "Amount": 5,
+              "W": 2,
+              "H": 1,
+              "Weight": 15
+            },
+            {
+              "Type": "RareSeed",
+              "Amount": 2,
+              "W": 1,
+              "H": 2,
+              "Weight": 10
+            },
+            {
+              "Type": "RareSeed",
+              "Amount": 5,
+              "W": 2,
+              "H": 2,
+              "Weight": 20
+            },
+            {
+              "Type": "Tool",
+              "Amount": 1,
+              "W": 2,
+              "H": 1,
+              "Weight": 5
+            },
+            {
+              "Type": "mat:wood",
+              "Amount": 3,
+              "W": 1,
+              "H": 1,
+              "Weight": 25
+            },
+            {
+              "Type": "mat:wood",
+              "Amount": 8,
+              "W": 2,
+              "H": 2,
+              "Weight": 8
+            },
+            {
+              "Type": "note",
+              "Amount": 1,
+              "W": 1,
+              "H": 1,
+              "Weight": 6
+            }
           ]
         },
         {
-          "Id": "long", "Minutes": 480, "Xp": 25,
-          "Layout": ["aa#.#bb", "aa###bb", "#######", ".#ccc#.", "..ccc.."],
-          "Locks": [{ "Group": "a", "Crop": "Dandellion" }, { "Group": "b", "Crop": "Eggplant" }, { "Group": "c", "Crop": "Strawberry" }],
+          "Id": "long",
+          "Minutes": 480,
+          "Xp": 25,
+          "Layout": [
+            "aa#.#bb",
+            "aa###bb",
+            "#######",
+            ".#ccc#.",
+            "..ccc.."
+          ],
+          "Locks": [
+            {
+              "Group": "a",
+              "Crop": "Dandellion"
+            },
+            {
+              "Group": "b",
+              "Crop": "Eggplant"
+            },
+            {
+              "Group": "c",
+              "Crop": "Strawberry"
+            }
+          ],
           "Loot": [
-            { "Type": "Seed", "Amount": 3, "W": 1, "H": 1, "Weight": 40 },
-            { "Type": "Seed", "Amount": 6, "W": 2, "H": 1, "Weight": 15 },
-            { "Type": "RareSeed", "Amount": 3, "W": 1, "H": 2, "Weight": 12 },
-            { "Type": "RareSeed", "Amount": 6, "W": 2, "H": 2, "Weight": 20 },
-            { "Type": "Coins", "Amount": 3, "W": 1, "H": 1, "Weight": 15 },
-            { "Type": "WeekBattery", "Amount": 1, "W": 1, "H": 2, "Weight": 6 },
-            { "Type": "Tool", "Amount": 1, "W": 2, "H": 1, "Weight": 6 }
+            {
+              "Type": "Seed",
+              "Amount": 3,
+              "W": 1,
+              "H": 1,
+              "Weight": 40
+            },
+            {
+              "Type": "Seed",
+              "Amount": 6,
+              "W": 2,
+              "H": 1,
+              "Weight": 15
+            },
+            {
+              "Type": "RareSeed",
+              "Amount": 3,
+              "W": 1,
+              "H": 2,
+              "Weight": 12
+            },
+            {
+              "Type": "RareSeed",
+              "Amount": 6,
+              "W": 2,
+              "H": 2,
+              "Weight": 20
+            },
+            {
+              "Type": "Coins",
+              "Amount": 3,
+              "W": 1,
+              "H": 1,
+              "Weight": 15
+            },
+            {
+              "Type": "WeekBattery",
+              "Amount": 1,
+              "W": 1,
+              "H": 2,
+              "Weight": 6
+            },
+            {
+              "Type": "Tool",
+              "Amount": 1,
+              "W": 2,
+              "H": 1,
+              "Weight": 6
+            },
+            {
+              "Type": "mat:wood",
+              "Amount": 4,
+              "W": 1,
+              "H": 1,
+              "Weight": 20
+            },
+            {
+              "Type": "mat:wood",
+              "Amount": 10,
+              "W": 2,
+              "H": 2,
+              "Weight": 10
+            },
+            {
+              "Type": "note",
+              "Amount": 1,
+              "W": 1,
+              "H": 1,
+              "Weight": 10
+            }
           ]
         }
       ],
@@ -134,53 +600,299 @@
         "A mushroom called the bot a tin can. The bot reflected on itself.",
         "A vine hugged the bot. It only let go for a tomato.",
         "The bot got lost and found itself. Then lost itself again."
-      ]
+      ],
+      "Supply": "Onion",
+      "SupplyAmount": 0,
+      "Base": {
+        "Id": "nursery",
+        "NameRu": "Питомник",
+        "NameEn": "Nursery",
+        "Sprite": "base_nursery",
+        "DescRu": "Выводит редкие семена.",
+        "DescEn": "Breeds rare seeds.",
+        "Input": [
+          {
+            "Id": "wood",
+            "Amount": 3
+          }
+        ],
+        "Output": "RareSeed",
+        "Levels": [
+          {
+            "Cost": [
+              {
+                "Id": "wood",
+                "Amount": 8
+              },
+              {
+                "Id": "stone",
+                "Amount": 4
+              }
+            ],
+            "OutputAmount": 2
+          },
+          {
+            "Cost": [
+              {
+                "Id": "wood",
+                "Amount": 20
+              },
+              {
+                "Id": "metal",
+                "Amount": 5
+              }
+            ],
+            "OutputAmount": 4
+          }
+        ]
+      }
     },
     {
       "Id": "ocean",
       "NameRu": "Океан",
       "NameEn": "Ocean",
-      "DescRu": "Монеты и инструменты",
-      "DescEn": "Coins and tools",
+      "DescRu": "Ракушки и водоросли. Без тыквы-лодки не пройти",
+      "DescEn": "Shells and algae. No passage without a pumpkin boat",
       "MinLevel": 4,
       "Biome": "Ocean",
       "MapX": 0,
       "MapY": -30,
       "Trips": [
         {
-          "Id": "short", "Minutes": 10, "Xp": 3,
-          "Layout": ["a##a", "a##a"],
-          "Locks": [{ "Group": "a", "Crop": "Strawberry" }],
+          "Id": "short",
+          "Minutes": 10,
+          "Xp": 3,
+          "Layout": [
+            "a##a",
+            "a##a"
+          ],
+          "Locks": [
+            {
+              "Group": "a",
+              "Crop": "Strawberry"
+            }
+          ],
           "Loot": [
-            { "Type": "Coins", "Amount": 2, "W": 1, "H": 1, "Weight": 40 },
-            { "Type": "Seed", "Amount": 2, "W": 1, "H": 1, "Weight": 20 },
-            { "Type": "Coins", "Amount": 8, "W": 2, "H": 2, "Weight": 15 },
-            { "Type": "WeekBattery", "Amount": 1, "W": 1, "H": 2, "Weight": 10 }
+            {
+              "Type": "Coins",
+              "Amount": 2,
+              "W": 1,
+              "H": 1,
+              "Weight": 40
+            },
+            {
+              "Type": "Seed",
+              "Amount": 2,
+              "W": 1,
+              "H": 1,
+              "Weight": 20
+            },
+            {
+              "Type": "Coins",
+              "Amount": 8,
+              "W": 2,
+              "H": 2,
+              "Weight": 15
+            },
+            {
+              "Type": "WeekBattery",
+              "Amount": 1,
+              "W": 1,
+              "H": 2,
+              "Weight": 10
+            },
+            {
+              "Type": "mat:shell",
+              "Amount": 1,
+              "W": 1,
+              "H": 1,
+              "Weight": 25
+            },
+            {
+              "Type": "mat:algae",
+              "Amount": 2,
+              "W": 1,
+              "H": 1,
+              "Weight": 25
+            }
           ]
         },
         {
-          "Id": "medium", "Minutes": 120, "Xp": 10,
-          "Layout": ["#.#.#", "#####", "#aaa#", "#aaa#", "bbbbb"],
-          "Locks": [{ "Group": "a", "Crop": "Eggplant" }, { "Group": "b", "Crop": "Strawberry" }],
+          "Id": "medium",
+          "Minutes": 120,
+          "Xp": 10,
+          "Layout": [
+            "#.#.#",
+            "#####",
+            "#aaa#",
+            "#aaa#",
+            "bbbbb"
+          ],
+          "Locks": [
+            {
+              "Group": "a",
+              "Crop": "Eggplant"
+            },
+            {
+              "Group": "b",
+              "Crop": "Strawberry"
+            }
+          ],
           "Loot": [
-            { "Type": "Coins", "Amount": 3, "W": 1, "H": 1, "Weight": 30 },
-            { "Type": "Seed", "Amount": 2, "W": 1, "H": 1, "Weight": 20 },
-            { "Type": "Tool", "Amount": 1, "W": 2, "H": 1, "Weight": 12 },
-            { "Type": "Coins", "Amount": 15, "W": 2, "H": 2, "Weight": 20 },
-            { "Type": "WeekBattery", "Amount": 1, "W": 1, "H": 2, "Weight": 10 }
+            {
+              "Type": "Coins",
+              "Amount": 3,
+              "W": 1,
+              "H": 1,
+              "Weight": 30
+            },
+            {
+              "Type": "Seed",
+              "Amount": 2,
+              "W": 1,
+              "H": 1,
+              "Weight": 20
+            },
+            {
+              "Type": "Tool",
+              "Amount": 1,
+              "W": 2,
+              "H": 1,
+              "Weight": 12
+            },
+            {
+              "Type": "Coins",
+              "Amount": 15,
+              "W": 2,
+              "H": 2,
+              "Weight": 20
+            },
+            {
+              "Type": "WeekBattery",
+              "Amount": 1,
+              "W": 1,
+              "H": 2,
+              "Weight": 10
+            },
+            {
+              "Type": "mat:shell",
+              "Amount": 2,
+              "W": 1,
+              "H": 1,
+              "Weight": 20
+            },
+            {
+              "Type": "mat:algae",
+              "Amount": 3,
+              "W": 1,
+              "H": 1,
+              "Weight": 20
+            },
+            {
+              "Type": "note",
+              "Amount": 1,
+              "W": 1,
+              "H": 1,
+              "Weight": 6
+            }
           ]
         },
         {
-          "Id": "long", "Minutes": 480, "Xp": 25,
-          "Layout": ["########", "#aaaaaa#", "#aaaaaa#", "bb####cc", "bb....cc"],
-          "Locks": [{ "Group": "a", "Crop": "Tomato" }, { "Group": "b", "Crop": "Strawberry" }, { "Group": "c", "Crop": "Corn" }],
+          "Id": "long",
+          "Minutes": 480,
+          "Xp": 25,
+          "Layout": [
+            "########",
+            "#aaaaaa#",
+            "#aaaaaa#",
+            "bb####cc",
+            "bb....cc"
+          ],
+          "Locks": [
+            {
+              "Group": "a",
+              "Crop": "Tomato"
+            },
+            {
+              "Group": "b",
+              "Crop": "Strawberry"
+            },
+            {
+              "Group": "c",
+              "Crop": "Corn"
+            }
+          ],
           "Loot": [
-            { "Type": "Coins", "Amount": 4, "W": 1, "H": 1, "Weight": 30 },
-            { "Type": "Seed", "Amount": 3, "W": 1, "H": 1, "Weight": 20 },
-            { "Type": "Tool", "Amount": 1, "W": 2, "H": 1, "Weight": 12 },
-            { "Type": "Coins", "Amount": 20, "W": 2, "H": 2, "Weight": 20 },
-            { "Type": "Coins", "Amount": 60, "W": 3, "H": 2, "Weight": 15 },
-            { "Type": "WeekBattery", "Amount": 1, "W": 1, "H": 2, "Weight": 10 }
+            {
+              "Type": "Coins",
+              "Amount": 4,
+              "W": 1,
+              "H": 1,
+              "Weight": 30
+            },
+            {
+              "Type": "Seed",
+              "Amount": 3,
+              "W": 1,
+              "H": 1,
+              "Weight": 20
+            },
+            {
+              "Type": "Tool",
+              "Amount": 1,
+              "W": 2,
+              "H": 1,
+              "Weight": 12
+            },
+            {
+              "Type": "Coins",
+              "Amount": 20,
+              "W": 2,
+              "H": 2,
+              "Weight": 20
+            },
+            {
+              "Type": "Coins",
+              "Amount": 60,
+              "W": 3,
+              "H": 2,
+              "Weight": 15
+            },
+            {
+              "Type": "WeekBattery",
+              "Amount": 1,
+              "W": 1,
+              "H": 2,
+              "Weight": 10
+            },
+            {
+              "Type": "mat:shell",
+              "Amount": 3,
+              "W": 1,
+              "H": 1,
+              "Weight": 20
+            },
+            {
+              "Type": "mat:algae",
+              "Amount": 4,
+              "W": 1,
+              "H": 1,
+              "Weight": 20
+            },
+            {
+              "Type": "mat:shell",
+              "Amount": 8,
+              "W": 2,
+              "H": 2,
+              "Weight": 8
+            },
+            {
+              "Type": "note",
+              "Amount": 1,
+              "W": 1,
+              "H": 1,
+              "Weight": 10
+            }
           ]
         }
       ],
@@ -199,7 +911,317 @@
         "A jellyfish tried to sell the bot insurance.",
         "A chest on the seabed had a note: do not open.",
         "The bot caught a fish. The fish caught the bot. They parted as friends."
-      ]
+      ],
+      "Supply": "Pumpkin",
+      "SupplyAmount": 1,
+      "Base": {
+        "Id": "desalinator",
+        "NameRu": "Опреснитель",
+        "NameEn": "Desalinator",
+        "Sprite": "base_desalinator",
+        "DescRu": "Превращает морскую воду в удобрение.",
+        "DescEn": "Turns sea water into fertilizer.",
+        "Input": [
+          {
+            "Id": "algae",
+            "Amount": 2
+          }
+        ],
+        "Output": "Fertilizer",
+        "Levels": [
+          {
+            "Cost": [
+              {
+                "Id": "shell",
+                "Amount": 6
+              },
+              {
+                "Id": "metal",
+                "Amount": 4
+              }
+            ],
+            "OutputAmount": 2
+          },
+          {
+            "Cost": [
+              {
+                "Id": "shell",
+                "Amount": 14
+              },
+              {
+                "Id": "algae",
+                "Amount": 10
+              },
+              {
+                "Id": "part",
+                "Amount": 4
+              }
+            ],
+            "OutputAmount": 4
+          }
+        ]
+      }
+    },
+    {
+      "Id": "space",
+      "NameRu": "Орбита",
+      "NameEn": "Orbit",
+      "DescRu": "Кристаллы, артефакты, другие расы",
+      "DescEn": "Crystals, artifacts, other races",
+      "MinLevel": 6,
+      "Biome": "Space",
+      "MapX": 38,
+      "MapY": 48,
+      "Supply": "Corn",
+      "SupplyAmount": 3,
+      "JournalRu": [
+        "Попкорн взорвался в баке ровно как задумано. Бот на орбите.",
+        "Мимо пролетела раса, состоящая из одной большой шляпы. Поздоровались.",
+        "Бот нашёл спутник с табличкой «НЕ ТРОГАТЬ. ОВОЩЕТЯНЕ». Не тронул.",
+        "Невесомость. Бот три часа учился не крутиться. Не научился, но привык.",
+        "Космическая станция передала привет и рецепт супа. Рецепт подозрительно короткий.",
+        "На орбите нашлась открытка с Земли. Отправитель: «мама». Бот растроган."
+      ],
+      "JournalEn": [
+        "The popcorn exploded in the tank exactly as planned. The bot is in orbit.",
+        "A race made of one big hat flew by. We said hi.",
+        "The bot found a satellite with a sign «DO NOT TOUCH. VEGETABLIANS». Didn't touch.",
+        "Zero gravity. The bot spent three hours learning not to spin. Didn't learn, got used to it.",
+        "A space station sent greetings and a soup recipe. Suspiciously short recipe.",
+        "Found a postcard from Earth in orbit. Sender: «mom». The bot is touched."
+      ],
+      "Trips": [
+        {
+          "Id": "orbit",
+          "Minutes": 240,
+          "Xp": 30,
+          "Layout": [
+            "#####",
+            "#aaa#",
+            "#aaa#",
+            "#####"
+          ],
+          "Locks": [
+            {
+              "Group": "a",
+              "Crop": "Corn"
+            }
+          ],
+          "Loot": [
+            {
+              "Type": "mat:crystal",
+              "Amount": 1,
+              "W": 1,
+              "H": 1,
+              "Weight": 30
+            },
+            {
+              "Type": "Coins",
+              "Amount": 5,
+              "W": 1,
+              "H": 1,
+              "Weight": 20
+            },
+            {
+              "Type": "RareSeed",
+              "Amount": 2,
+              "W": 1,
+              "H": 1,
+              "Weight": 15
+            },
+            {
+              "Type": "mat:artifact",
+              "Amount": 1,
+              "W": 2,
+              "H": 2,
+              "Weight": 10
+            },
+            {
+              "Type": "note",
+              "Amount": 1,
+              "W": 1,
+              "H": 1,
+              "Weight": 15
+            },
+            {
+              "Type": "mat:part",
+              "Amount": 2,
+              "W": 2,
+              "H": 1,
+              "Weight": 10
+            }
+          ]
+        },
+        {
+          "Id": "deep",
+          "Minutes": 720,
+          "Xp": 60,
+          "Layout": [
+            "b#####b",
+            "b#aaa#b",
+            "b#aaa#b",
+            "b#####b"
+          ],
+          "Locks": [
+            {
+              "Group": "a",
+              "Crop": "Corn"
+            },
+            {
+              "Group": "b",
+              "Crop": "Pumpkin"
+            }
+          ],
+          "Loot": [
+            {
+              "Type": "mat:crystal",
+              "Amount": 2,
+              "W": 1,
+              "H": 1,
+              "Weight": 25
+            },
+            {
+              "Type": "Coins",
+              "Amount": 8,
+              "W": 1,
+              "H": 1,
+              "Weight": 20
+            },
+            {
+              "Type": "RareSeed",
+              "Amount": 3,
+              "W": 1,
+              "H": 1,
+              "Weight": 15
+            },
+            {
+              "Type": "mat:artifact",
+              "Amount": 2,
+              "W": 2,
+              "H": 2,
+              "Weight": 15
+            },
+            {
+              "Type": "note",
+              "Amount": 1,
+              "W": 1,
+              "H": 1,
+              "Weight": 15
+            },
+            {
+              "Type": "Coins",
+              "Amount": 60,
+              "W": 3,
+              "H": 3,
+              "Weight": 25
+            },
+            {
+              "Type": "WeekBattery",
+              "Amount": 1,
+              "W": 1,
+              "H": 2,
+              "Weight": 10
+            }
+          ]
+        }
+      ],
+      "Base": {
+        "Id": "station",
+        "NameRu": "Орбитальная станция",
+        "NameEn": "Orbital station",
+        "Sprite": "base_station",
+        "DescRu": "Связь с другими расами. Приносит записки и батарейки.",
+        "DescEn": "Talks to other races. Brings notes and batteries.",
+        "Input": [
+          {
+            "Id": "crystal",
+            "Amount": 2
+          }
+        ],
+        "Output": "WeekBattery",
+        "Levels": [
+          {
+            "Cost": [
+              {
+                "Id": "crystal",
+                "Amount": 4
+              },
+              {
+                "Id": "metal",
+                "Amount": 6
+              },
+              {
+                "Id": "part",
+                "Amount": 4
+              }
+            ],
+            "OutputAmount": 1
+          },
+          {
+            "Cost": [
+              {
+                "Id": "crystal",
+                "Amount": 10
+              },
+              {
+                "Id": "artifact",
+                "Amount": 3
+              }
+            ],
+            "OutputAmount": 2
+          }
+        ]
+      }
+    }
+  ],
+  "Materials": [
+    {
+      "Id": "stone",
+      "NameRu": "Камень",
+      "NameEn": "Stone",
+      "Sprite": "mat_stone"
+    },
+    {
+      "Id": "metal",
+      "NameRu": "Металл",
+      "NameEn": "Metal",
+      "Sprite": "mat_metal"
+    },
+    {
+      "Id": "part",
+      "NameRu": "Деталь ракеты",
+      "NameEn": "Rocket part",
+      "Sprite": "mat_part"
+    },
+    {
+      "Id": "wood",
+      "NameRu": "Древесина",
+      "NameEn": "Wood",
+      "Sprite": "mat_wood"
+    },
+    {
+      "Id": "shell",
+      "NameRu": "Ракушка",
+      "NameEn": "Shell",
+      "Sprite": "mat_shell"
+    },
+    {
+      "Id": "algae",
+      "NameRu": "Водоросли",
+      "NameEn": "Algae",
+      "Sprite": "mat_algae"
+    },
+    {
+      "Id": "crystal",
+      "NameRu": "Кристалл",
+      "NameEn": "Crystal",
+      "Sprite": "mat_crystal"
+    },
+    {
+      "Id": "artifact",
+      "NameRu": "Артефакт",
+      "NameEn": "Artifact",
+      "Sprite": "mat_artifact"
     }
   ]
 }

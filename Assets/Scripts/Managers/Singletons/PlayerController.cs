@@ -97,11 +97,12 @@ public class PlayerController : Singleton<PlayerController> {
         if (BridgeInput.GetKeyDown(KeyCode.Alpha1))
             ChangeTool(0);
 
+        // Keys follow the buttons on screen: hoe, seeds, watering can, sickle.
         if (BridgeInput.GetKeyDown(KeyCode.Alpha2))
-            ChangeTool(1);
+            ChangeTool(2);
 
         if (BridgeInput.GetKeyDown(KeyCode.Alpha3))
-            ChangeTool(2);
+            ChangeTool(1);
 
         if (BridgeInput.GetKeyDown(KeyCode.Alpha4))
             ChangeTool(3);

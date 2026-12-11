@@ -23,6 +23,7 @@ namespace Expeditions {
         private readonly HashSet<char> _loaded = new();
         private TextMeshProUGUI _timerText;
         private float _nextTick;
+        private bool _baseView;
 
         protected override bool IsHideProfile => true;
 
@@ -112,6 +113,13 @@ namespace Expeditions {
                 TextMeshProUGUI text = Text("Name", frame.transform, label, 5, unlocked ? Paper : Grey);
                 text.rectTransform.Place(new Vector2(0.5f, 0), new Vector2(0, -5), new Vector2(50, 7));
 
+                if (ExpeditionBases.HasBaseConfig(region) && unlocked) {
+                    int level = ExpeditionBases.Level(region.Id);
+                    Image baseIcon = Image("Base", frame.transform, Gen.Sprite(level > 0 ? region.Base.Sprite : "base_site"), Color.white);
+                    baseIcon.rectTransform.Place(new Vector2(0, 1), new Vector2(1, -3), new Vector2(18, 14));
+                    baseIcon.raycastTarget = false;
+                }
+
                 if (botHere) {
                     Image rocket = Image("Bot", frame.transform, Art.Rocket, Color.white);
                     rocket.rectTransform.Place(new Vector2(1, 1), new Vector2(-2, -2), new Vector2(14, 7));
@@ -134,6 +142,7 @@ namespace Expeditions {
             _region = region;
             _trip = region.Trips[0];
             _loaded.Clear();
+            Gen.Sfx("tick");
             Redraw();
         }
 
@@ -146,6 +155,12 @@ namespace Expeditions {
             TextMeshProUGUI desc = Text("Desc", _right, L(_region.DescRu, _region.DescEn), 5, Paper);
             desc.rectTransform.Place(new Vector2(0.5f, 1), new Vector2(0, -17), new Vector2(104, 8));
 
+            DrawTabs();
+            if (_baseView) {
+                DrawBase();
+                return;
+            }
+
             for (int i = 0; i < _region.Trips.Count; i++) {
                 TripConfig trip = _region.Trips[i];
                 bool selected = trip == _trip;
@@ -156,15 +171,25 @@ namespace Expeditions {
                     Redraw();
                 }, 5);
                 float x = (i - (_region.Trips.Count - 1) / 2f) * 34;
-                ((RectTransform)button.transform).Place(new Vector2(0.5f, 1), new Vector2(x, -28), new Vector2(32, 10));
+                ((RectTransform)button.transform).Place(new Vector2(0.5f, 1), new Vector2(x, -40), new Vector2(32, 10));
             }
 
-            DrawBackpack(_trip.Layout.Count, _trip.Width, new Vector2(0, -4), (x, y, cell) => DrawChoiceCell(x, y, cell));
+            DrawBackpack(_trip.Layout.Count, _trip.Width, new Vector2(0, -12), (x, y, cell) => DrawChoiceCell(x, y, cell));
 
             Dictionary<Crop, int> needed = ExpeditionsUtils.CropsNeeded(_trip, _loaded);
+            string supply = "";
+            if (!string.IsNullOrEmpty(_region.Supply) && _region.SupplyAmount > 0) {
+                Crop supplyCrop = ExpeditionsUtils.ParseCrop(_region.Supply);
+                needed.TryGetValue(supplyCrop, out int already);
+                needed[supplyCrop] = already + _region.SupplyAmount;
+                supply = L($"Припас: {ExpeditionsUtils.CropName(supplyCrop)} {_region.SupplyAmount}. ",
+                    $"Supply: {ExpeditionsUtils.CropName(supplyCrop)} {_region.SupplyAmount}. ");
+            }
+
             string need = needed.Count == 0
                 ? L("Нажми на тёмные ячейки, чтобы положить овощи", "Tap dark cells to put crops in")
-                : string.Join(", ", needed.Select(n => $"{ExpeditionsUtils.CropName(n.Key)} {n.Value}"));
+                : supply + string.Join(", ", needed.Select(n =>
+                    $"{ExpeditionsUtils.CropName(n.Key)} {ExpeditionsUtils.CropsOwned(n.Key)}/{n.Value}"));
             TextMeshProUGUI needText = Text("Need", _right, need, 5, Paper);
             needText.rectTransform.Place(new Vector2(0.5f, 0), new Vector2(0, 28), new Vector2(104, 10));
 
@@ -239,11 +264,126 @@ namespace Expeditions {
 
         private void Send() {
             ExpeditionsUtils.StartExpedition(_region, _trip, _loaded);
+            if (!ExpeditionsUtils.Active.IsActive) {
+                Gen.Sfx("error");
+                Toast(L("Не хватает овощей", "Not enough crops"));
+                return;
+            }
+
             _loaded.Clear();
-            Audio.Instance.PlaySound(Sounds.Collect);
+            Gen.Sfx("zip");
+            Gen.Sfx("launch", 0.6f);
             ExpeditionsHud.Instance?.Refresh();
             Redraw();
         }
+
+        #endregion
+
+        #region Base
+
+        private void DrawTabs() {
+            if (!ExpeditionBases.HasBaseConfig(_region)) {
+                _baseView = false;
+                return;
+            }
+
+            (Button trips, _) = TextButton("TabTrips", _right, L("Походы", "Trips"), _baseView ? Grey : Accent, () => {
+                _baseView = false;
+                Redraw();
+            }, 5);
+            ((RectTransform)trips.transform).Place(new Vector2(0.5f, 1), new Vector2(-22, -28), new Vector2(42, 10));
+            string baseLabel = ExpeditionBases.Level(_region.Id) > 0 ? L("База", "Base") : L("База +", "Base +");
+            (Button bases, _) = TextButton("TabBase", _right, baseLabel, _baseView ? Accent : Grey, () => {
+                _baseView = true;
+                Redraw();
+            }, 5);
+            ((RectTransform)bases.transform).Place(new Vector2(0.5f, 1), new Vector2(22, -28), new Vector2(42, 10));
+            if (!_baseView && ExpeditionBases.CanBuild(_region)) {
+                Image dot = Image("Dot", bases.transform, Art.Cell, Red, true);
+                dot.rectTransform.Place(new Vector2(1, 1), new Vector2(-1, -1), new Vector2(5, 5));
+                dot.rectTransform.DOScale(1.3f, 0.5f).SetLoops(-1, LoopType.Yoyo).SetLink(dot.gameObject);
+            }
+        }
+
+        private void DrawBase() {
+            BaseConfig config = _region.Base;
+            int level = ExpeditionBases.Level(_region.Id);
+            BaseLevelConfig next = ExpeditionBases.NextLevel(_region);
+
+            Image card = Image("Card", _right, Art.Cell, new Color(0.16f, 0.16f, 0.28f), true);
+            card.rectTransform.Place(new Vector2(0.5f, 1), new Vector2(0, -60), new Vector2(104, 40));
+
+            Image sprite = Image("Sprite", card.transform, Gen.Sprite(level > 0 ? config.Sprite : "base_site"), Color.white);
+            sprite.rectTransform.Place(new Vector2(0, 0.5f), new Vector2(20, 2), new Vector2(32, 28));
+            if (level > 0) {
+                sprite.rectTransform.DOPunchScale(new Vector3(0.05f, -0.05f), 1.2f, 1).SetLoops(-1).SetLink(sprite.gameObject);
+            }
+
+            string name = L(config.NameRu, config.NameEn) + (level > 0 ? L($" · ур. {level}", $" · lvl {level}") : "");
+            TextMeshProUGUI title = Text("Name", card.transform, name, 6, Accent, TextAlignmentOptions.TopLeft);
+            title.rectTransform.Place(new Vector2(0, 1), new Vector2(68, -7), new Vector2(66, 8));
+
+            string input = string.Join(", ", config.Input.Select(i => $"{ExpeditionBases.MaterialName(i.Id)} {i.Amount}"));
+            int amount = config.Levels[Mathf.Clamp(Mathf.Max(level, 1) - 1, 0, config.Levels.Count - 1)].OutputAmount;
+            string output = OutputName(config.Output);
+            TextMeshProUGUI desc = Text("Desc", card.transform,
+                L(config.DescRu, config.DescEn) + "\n" + L($"Каждый поход: {input} → {output} x{amount}", $"Each trip: {input} → {output} x{amount}"),
+                5, Paper, TextAlignmentOptions.TopLeft);
+            desc.rectTransform.Place(new Vector2(0, 1), new Vector2(68, -24), new Vector2(66, 26));
+
+            DrawStorage(new Vector2(0, -88));
+
+            if (next == null) {
+                TextMeshProUGUI max = Text("Max", _right, L("База улучшена до предела", "The base is fully upgraded"), 5, Accent);
+                max.rectTransform.Place(new Vector2(0.5f, 0), new Vector2(0, 12), new Vector2(104, 8));
+                return;
+            }
+
+            TextMeshProUGUI cost = Text("Cost", _right, ExpeditionBases.CostText(next.Cost), 5, Paper);
+            cost.rectTransform.Place(new Vector2(0.5f, 0), new Vector2(0, 22), new Vector2(104, 8));
+
+            string label = level == 0 ? L("Построить", "Build") : L("Улучшить", "Upgrade");
+            (Button build, _) = TextButton("Build", _right, label, Green, () => {
+                ExpeditionBases.Build(_region);
+                Gen.Sfx("build");
+                Redraw();
+                Transform s = _right.Find("Card/Sprite");
+                if (s != null) {
+                    s.localScale = Vector3.one * 0.2f;
+                    s.DOScale(1, 0.5f).SetEase(Ease.OutBack);
+                }
+            }, 6);
+            ((RectTransform)build.transform).Place(new Vector2(0.5f, 0), new Vector2(0, 8), new Vector2(64, 12));
+            build.interactable = ExpeditionBases.Has(next.Cost);
+        }
+
+        private void DrawStorage(Vector2 position) {
+            TextMeshProUGUI label = Text("StorageLabel", _right, L("Склад материалов", "Materials"), 5, Accent);
+            label.rectTransform.Place(new Vector2(0.5f, 1), position, new Vector2(104, 7));
+            List<MaterialConfig> materials = Config.Materials;
+            for (int i = 0; i < materials.Count; i++) {
+                MaterialConfig material = materials[i];
+                int count = ExpeditionBases.Count(material.Id);
+                var cellPos = new Vector2(-45.5f + (i % 8) * 13, position.y - 12 - (i / 8) * 14);
+                Image cell = Image("Mat_" + material.Id, _right, Art.Cell, CellOpen, true);
+                cell.rectTransform.Place(new Vector2(0.5f, 1), cellPos, new Vector2(12, 13));
+                Image icon = Image("Icon", cell.transform, Gen.Sprite(material.Sprite), count > 0 ? Color.white : new Color(0, 0, 0, 0.35f));
+                icon.preserveAspect = true;
+                icon.rectTransform.Place(new Vector2(0.5f, 0.5f), new Vector2(0, 2), new Vector2(10, 9));
+                TextMeshProUGUI n = Text("N", cell.transform, count.ToString(), 4, count > 0 ? LeatherDark : Grey, TextAlignmentOptions.BottomRight);
+                n.rectTransform.Stretch();
+                n.rectTransform.offsetMax = new Vector2(-1, 0);
+            }
+        }
+
+        private static string OutputName(string output) =>
+            output switch {
+                "Tool" => L("инструмент", "a tool"),
+                "RareSeed" => L("редкие семена", "rare seeds"),
+                "Seed" => L("семена", "seeds"),
+                ExpeditionBases.NOTE => L("записка", "a note"),
+                _ => ExpeditionsUtils.LootName(output)
+            };
 
         #endregion
 
@@ -315,7 +455,7 @@ namespace Expeditions {
 
         private void DrawBackpack(int height, int width, Vector2 center, Action<int, int, Transform> drawCell) {
             RectTransform body = Backpack(_right, width, height, center, drawCell);
-            float scale = Mathf.Min(1.5f, 100f / body.sizeDelta.x, 58f / (body.sizeDelta.y + 8));
+            float scale = Mathf.Min(1.5f, 100f / body.sizeDelta.x, 50f / (body.sizeDelta.y + 8));
             body.localScale = Vector3.one * Mathf.Max(1f, scale);
         }
 

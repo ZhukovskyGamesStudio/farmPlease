@@ -149,7 +149,9 @@ namespace Neighbours {
         /// <summary>A friendship flower can't be sold or planted: picking it gives +1 energy instead of a crop.</summary>
         public static void HarvestFriendshipFlower() {
             Energy.Instance.RestoreEnergy(1);
-            HudToast.Show(ExpeditionsUtils.L("Цветок дружбы: +1 энергия", "Friendship flower: +1 energy"));
+            FlowerShop.AddFlowers(1);
+            Gen.Sfx("chime");
+            HudToast.Show(ExpeditionsUtils.L("Цветок дружбы: +1 энергия, +1 цветок в копилку", "Friendship flower: +1 energy, +1 flower saved"));
             ExpeditionsUtils.Log("help_flower_harvest");
             SaveLoadManager.SaveGame();
         }
@@ -169,6 +171,40 @@ namespace Neighbours {
                 return;
             }
 
+            List<string> appliedIds = ApplyList(pending);
+            NeighbourHelpApi.MarkAppliedAsync(Save.UserId, appliedIds).Forget();
+        }
+
+        /// <summary>Admin: pretend neighbours visited, without the server.</summary>
+        public static void SimulateLocal(int count) {
+            string[] names = { "Тётя Тыква", "Kosmo_Farmer", "Дед Кабачок", "Luna" };
+            var helps = new List<NeighbourHelpApi.PendingHelp>();
+            List<SmartTile> tiles = SmartTilemap.Instance.GetAllTiles().ToList();
+            for (int i = 0; i < count; i++) {
+                string action = Actions[Random.Range(0, Actions.Length)];
+                List<SmartTile> fitting = tiles.Where(tile => Fits(action, tile)).ToList();
+                if (fitting.Count == 0) {
+                    action = TREASURE;
+                    fitting = tiles.Where(tile => Fits(action, tile)).ToList();
+                }
+
+                if (fitting.Count == 0) {
+                    continue;
+                }
+
+                SmartTile target = fitting[Random.Range(0, fitting.Count)];
+                Vector2Int pos = target.Position;
+                tiles.Remove(target);
+                helps.Add(new NeighbourHelpApi.PendingHelp {
+                    id = "local_" + Guid.NewGuid(), helperId = "local", helperNickname = names[Random.Range(0, names.Length)],
+                    type = action, x = pos.x, y = pos.y
+                });
+            }
+
+            ApplyList(helps);
+        }
+
+        private static List<string> ApplyList(List<NeighbourHelpApi.PendingHelp> pending) {
             Save.AppliedHelpIds ??= new List<string>();
             var appliedIds = new List<string>();
             var byHelper = new Dictionary<string, Dictionary<string, int>>();
@@ -181,6 +217,7 @@ namespace Neighbours {
                 Save.AppliedHelpIds.Add(help.id);
                 bool worked = Apply(help);
                 string helper = string.IsNullOrEmpty(help.helperNickname) ? "?" : help.helperNickname;
+                FlowerShop.RememberHelper(helper);
                 if (!byHelper.TryGetValue(helper, out Dictionary<string, int> counts)) {
                     counts = new Dictionary<string, int>();
                     byHelper[helper] = counts;
@@ -198,14 +235,16 @@ namespace Neighbours {
             ExpeditionsUtils.Log("help_received", $"{appliedIds.Count}|from={byHelper.Count}");
             SaveLoadManager.SaveGame();
             OnMarksChanged?.Invoke();
-            NeighbourHelpApi.MarkAppliedAsync(Save.UserId, appliedIds).Forget();
 
             if (byHelper.Count > 0) {
+                Gen.Sfx("help");
                 DialogsManager.Instance.ShowDialogWithData(typeof(MessageDialog), new MessageDialogData {
                     Title = ExpeditionsUtils.L("Пока тебя не было", "While you were away"),
                     Text = Summary(byHelper)
                 });
             }
+
+            return appliedIds;
         }
 
         private static bool Apply(NeighbourHelpApi.PendingHelp help) {

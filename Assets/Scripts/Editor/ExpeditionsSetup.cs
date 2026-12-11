@@ -17,6 +17,10 @@ public static class ExpeditionsSetup {
         CreateDialog<ExpeditionDialog>("Assets/Resources/Dialogs/ExpeditionDialog.prefab");
         CreateDialog<ExpeditionReturnDialog>("Assets/Resources/Dialogs/ExpeditionReturnDialog.prefab");
         CreateDialog<Neighbours.MessageDialog>("Assets/Resources/Dialogs/MessageDialog.prefab");
+        CreateDialog<Neighbours.FlowerShopDialog>("Assets/Resources/Dialogs/FlowerShopDialog.prefab");
+        CreateDialog<Story.StoryDialog>("Assets/Resources/Dialogs/StoryDialog.prefab");
+        CreateDialog<Story.StoryJournalDialog>("Assets/Resources/Dialogs/StoryJournalDialog.prefab");
+        CreateDialog<Story.WelcomeBackDialog>("Assets/Resources/Dialogs/WelcomeBackDialog.prefab");
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
         Debug.Log("ExpeditionsSetup: done");

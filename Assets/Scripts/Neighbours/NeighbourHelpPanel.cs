@@ -197,13 +197,14 @@ namespace Neighbours {
             ShowOnVisitedFarm(action, tile);
             InventoryManager.Instance.AddXp(ConfigsManager.Instance.CostsConfig.XpForBaseAction);
             ExpeditionsUtils.Log("help_given", action);
+            FlowerShop.CountHelpGiven();
+            Gen.Sfx("help");
             SaveLoadManager.SaveGame();
             Redraw();
         }
 
         /// <summary>Show the result on the visited farm. Nothing here reaches the own save.</summary>
         private static void ShowOnVisitedFarm(string action, SmartTile tile) {
-            Audio.Instance.PlaySound(Sounds.Seeded);
             switch (action) {
                 case NeighbourHelpUtils.FLOWER:
                 case NeighbourHelpUtils.FLOWER_SCYTHE:

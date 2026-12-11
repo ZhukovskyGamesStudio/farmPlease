@@ -97,7 +97,7 @@ namespace Expeditions {
             }
 
             _opened = true;
-            Audio.Instance.PlaySound(Sounds.Collect);
+            Gen.Sfx("zip");
             _hint.text = L("Нажимай на находки", "Tap the finds");
             bag.raycastTarget = false;
             Sequence open = DOTween.Sequence().SetLink(gameObject);
@@ -146,8 +146,18 @@ namespace Expeditions {
             }
 
             view.Revealed = true;
+            bool rare = view.Loot.Type == ExpeditionBases.NOTE || view.Loot.W * view.Loot.H > 1;
             if (sound) {
-                Audio.Instance.PlaySound(Sounds.Seeded);
+                Gen.Sfx(rare ? "reveal_rare" : "reveal");
+            }
+
+            if (rare) {
+                Image glow = Image("Glow", view.Back.transform, ExpeditionsArt.Instance.Cell, new Color(1f, 0.9f, 0.4f, 0.8f), true);
+                glow.rectTransform.Stretch();
+                glow.transform.SetAsFirstSibling();
+                glow.raycastTarget = false;
+                glow.DOFade(0, 0.8f).SetLink(glow.gameObject);
+                view.Back.transform.DORotate(new Vector3(0, 0, 360), 0.4f, RotateMode.FastBeyond360).SetLink(view.Back.gameObject);
             }
 
             Destroy(view.Question);
@@ -191,7 +201,7 @@ namespace Expeditions {
                 await UniTask.Delay(70, cancellationToken: this.GetCancellationTokenOnDestroy());
             }
 
-            Audio.Instance.PlaySound(Sounds.Collect);
+            Gen.Sfx("coin");
         }
 
         private async UniTaskVoid ClaimAsync() {
@@ -201,7 +211,7 @@ namespace Expeditions {
 
             _claiming = true;
             _claim.interactable = false;
-            Audio.Instance.PlaySound(Sounds.Collect);
+            Gen.Sfx("whoosh");
 
             Transform target = UIHud.Instance != null && UIHud.Instance.Backpack != null ? UIHud.Instance.Backpack.transform : null;
             float delay = 0;
@@ -220,9 +230,15 @@ namespace Expeditions {
             }
 
             await UniTask.Delay(TimeSpan.FromSeconds(0.5f + delay), cancellationToken: this.GetCancellationTokenOnDestroy());
-            ExpeditionsUtils.Claim();
+            ExpeditionsUtils.ClaimResult result = ExpeditionsUtils.Claim();
             ExpeditionsHud.Instance?.Refresh();
+            Gen.Sfx("coin");
             CloseByButton();
+            foreach (string line in result.Lines) {
+                Neighbours.HudToast.Show(line);
+            }
+
+            Story.StoryManager.ShowPending();
         }
 
         private static string L(string ru, string en) => ExpeditionsUtils.L(ru, en);

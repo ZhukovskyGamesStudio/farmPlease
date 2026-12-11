@@ -55,12 +55,20 @@ namespace Managers {
             return JsonUtility.ToJson(CurrentSave, false);
         }
 
+        /// <summary>LastSeenMs as it was before this session's first save, for the welcome-back screen.</summary>
+        public static long LastSeenAtLoad = -1;
+
         public static void SaveGame() {
             _needToSave = true;
         }
 
         private static void RewriteGameSavedData() {
             //TODO optimize
+            if (LastSeenAtLoad < 0) {
+                LastSeenAtLoad = CurrentSave.LastSeenMs;
+            }
+
+            CurrentSave.LastSeenMs = Clock.NowTotalMilliseconds;
             string jsonData = GenerateJsonString();
             PlayerPrefs.SetString(SaveKey, jsonData);
         }

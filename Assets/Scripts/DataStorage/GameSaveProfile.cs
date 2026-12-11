@@ -8,6 +8,8 @@ using ZhukovskyGamesPlugin;
 [Serializable]
 public class GameSaveProfile {
     public bool IsAdmin;
+    /// <summary>Real time of the last save, for the welcome-back screen.</summary>
+    public long LastSeenMs;
     public bool IsEditor;
 
     public string CurrentLanguage = "en";
@@ -67,6 +69,11 @@ public class GameSaveProfile {
 
     /// <summary>Server ids of help already applied, so a failed "applied" request never applies it twice.</summary>
     public List<string> AppliedHelpIds = new List<string>();
+
+    public global::Story.StorySaveData Story = new global::Story.StorySaveData();
+    public Neighbours.FlowerShopSaveData FlowerShop = new Neighbours.FlowerShopSaveData();
+    public global::Onboarding.OnboardingSaveData Onboarding = new global::Onboarding.OnboardingSaveData();
+    public List<string> HelpersSeen = new List<string>();
     
     public DateTime ParsedDate => DateTime.Parse(Date, CultureInfo.InvariantCulture);
 

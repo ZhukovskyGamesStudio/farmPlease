@@ -1,0 +1,197 @@
+{
+  "Speakers": [
+    { "Id": "note", "NameRu": "Записка", "NameEn": "A note", "Sprite": "note" },
+    { "Id": "bot", "NameRu": "Бот", "NameEn": "Bot", "Sprite": "portrait_bot" },
+    { "Id": "tomato", "NameRu": "Очень круглый камень", "NameEn": "A very round rock", "Sprite": "vegetablian" },
+    { "Id": "tomato2", "NameRu": "Помидорыч", "NameEn": "Tomatovich", "Sprite": "vegetablian" },
+    { "Id": "commander", "NameRu": "Командор Баклажан III", "NameEn": "Commander Eggplant III", "Sprite": "commander" },
+    { "Id": "union", "NameRu": "Галактический союз", "NameEn": "Galactic Union", "Sprite": "mat_artifact" }
+  ],
+  "Beats": [
+    {
+      "Id": "s01_note",
+      "When": "trips>=1",
+      "Speaker": "note",
+      "Ru": [
+        "В рюкзаке нашлась записка. Почерк кривой, будто писали корешком.",
+        "«ЧЕЛОВЕК. МЫ ВИДЕЛИ ТВОЙ ОГОРОД. ОН... ПРИЕМЛЕМ. ПРОДОЛЖАЙ.\n— Совершенно Обычные Камни»"
+      ],
+      "En": [
+        "There's a note in the backpack. The handwriting is wobbly, as if written with a root.",
+        "«HUMAN. WE HAVE SEEN YOUR GARDEN. IT IS... ACCEPTABLE. CONTINUE.\n— Perfectly Ordinary Rocks»"
+      ]
+    },
+    {
+      "Id": "s02_blink",
+      "When": "trips>=3",
+      "Speaker": "bot",
+      "Ru": [
+        "Доклад: камни в Каменистом регионе моргают. Все. Синхронно.",
+        "Бот считает, что это ненормально. Но у бота нет данных о нормальных камнях. Бот продолжит наблюдение."
+      ],
+      "En": [
+        "Report: the rocks in the Rocky region blink. All of them. In sync.",
+        "The bot thinks this is not normal. But the bot has no data on normal rocks. The bot will keep watching."
+      ]
+    },
+    {
+      "Id": "s03_task",
+      "When": "level>=2",
+      "Speaker": "note",
+      "Ru": [
+        "Записка под дверью ракеты:",
+        "«ЗАДАНИЕ ДЛЯ ЧЕЛОВЕКА: вырасти помидор. Просто посмотреть.\nМы не будем его есть. МЫ НИКОГО НЕ ЕДИМ. Особенно помидоры. Особенно сами себя.\n— Камни»"
+      ],
+      "En": [
+        "A note under the rocket door:",
+        "«TASK FOR HUMAN: grow a tomato. Just to look at.\nWe will not eat it. WE DO NOT EAT ANYONE. Especially tomatoes. Especially ourselves.\n— Rocks»"
+      ]
+    },
+    {
+      "Id": "s04_forest",
+      "When": "visited:forest",
+      "Speaker": "note",
+      "Ru": [
+        "«ЧЕЛОВЕК ХОДИТ В ЧАЩУ. Это опасно. Там растения, которые едят.",
+        "Не как ты. Ты ешь растения. Это другое. Это ужасно. Мы в ужасе. Но вежливом.\n— Камни (обеспокоенные)»"
+      ],
+      "En": [
+        "«HUMAN GOES INTO THE THICKET. It is dangerous. There are plants there that eat.",
+        "Not like you. You eat plants. That is different. That is horrible. We are horrified. Politely.\n— Rocks (concerned)»"
+      ]
+    },
+    {
+      "Id": "s05_rock",
+      "When": "bases>=1",
+      "Speaker": "tomato",
+      "Ru": [
+        "Из-за ящика с инструментами торчит что-то красное и круглое.",
+        "— Я не помидор! Я очень круглый камень. Камни бывают красными. Ты знал? Теперь знаешь.",
+        "*убегает, перекатываясь*"
+      ],
+      "En": [
+        "Something red and round is sticking out from behind the toolbox.",
+        "— I am not a tomato! I am a very round rock. Rocks can be red. Did you know? Now you know.",
+        "*rolls away*"
+      ]
+    },
+    {
+      "Id": "s06_commander",
+      "When": "notes>=2",
+      "Speaker": "commander",
+      "Ru": [
+        "Ладно. Хватит. Я — Командор Баклажан Третий. Мы — овощетяне.",
+        "Мы сбили твою ракету. Случайно. Специально. Случайно-специально.",
+        "Нам нужно было тебя изучить. Изучение показало: ты очень много копаешь. Это нас тревожит."
+      ],
+      "En": [
+        "Fine. Enough. I am Commander Eggplant the Third. We are the Vegetablians.",
+        "We shot down your rocket. By accident. On purpose. Accidentally on purpose.",
+        "We needed to study you. The study shows you dig a lot. This worries us."
+      ]
+    },
+    {
+      "Id": "s07_attack",
+      "When": "trips>=8",
+      "Speaker": "tomato2",
+      "Ru": [
+        "Командор велел передать: мы готовы на тебя напасть.",
+        "Через неделю. Или две. Как только допишем план нападения.",
+        "Пока в нём одна страница. На ней написано «напасть». Мы над ней работаем."
+      ],
+      "En": [
+        "The Commander told me to tell you: we are ready to attack you.",
+        "In a week. Or two. As soon as we finish the attack plan.",
+        "So far it has one page. It says «attack». We are working on it."
+      ]
+    },
+    {
+      "Id": "s08_ocean",
+      "When": "visited:ocean",
+      "Speaker": "tomato2",
+      "Ru": [
+        "Лодка из тыквы? Это мы придумали! Ну, мы видели её в вашем журнале.",
+        "Там люди вырезают в тыкве лицо и ставят внутрь свечку.",
+        "Мы до сих пор не спим. Никто. Даже лук."
+      ],
+      "En": [
+        "A pumpkin boat? We invented that! Well, we saw it in one of your magazines.",
+        "Humans carve a face into a pumpkin and put a candle inside.",
+        "We still can't sleep. Nobody can. Not even the onions."
+      ]
+    },
+    {
+      "Id": "s09_ad",
+      "When": "level>=5",
+      "Speaker": "commander",
+      "Ru": [
+        "Ты спрашиваешь, почему мы прячемся? Мы видели вашу рекламу.",
+        "Там были овощи с нарисованными лицами. И их ЕЛИ. Под весёлую музыку!",
+        "Мы посмотрели её 400 раз. Теперь мы боимся и рекламы, и музыки."
+      ],
+      "En": [
+        "You ask why we hide? We have seen your commercial.",
+        "There were vegetables with painted faces. And they were EATEN. To a cheerful tune!",
+        "We watched it 400 times. Now we fear both commercials and music."
+      ]
+    },
+    {
+      "Id": "s10_space",
+      "When": "visited:space",
+      "Speaker": "commander",
+      "Ru": [
+        "Ты летал на орбиту? Там другие расы.",
+        "Скажи им, что мы ужасные и опасные. Пожалуйста. Нам очень важно, чтобы нас боялись.",
+        "Иначе нас вырастят. На грядке. С поливом. Брр."
+      ],
+      "En": [
+        "You flew to orbit? There are other races up there.",
+        "Tell them we are terrible and dangerous. Please. It is very important that we are feared.",
+        "Otherwise we get grown. In a bed. With watering. Brr."
+      ]
+    },
+    {
+      "Id": "s11_union",
+      "When": "base:space",
+      "Speaker": "union",
+      "Ru": [
+        "Сообщение с орбитальной станции:",
+        "«Галактический союз приветствует фермера. Овощетяне? Да, знаем, милейшие ребята.",
+        "Только не говорите им, что мы знаем. Они очень стараются быть страшными»"
+      ],
+      "En": [
+        "A message from the orbital station:",
+        "«The Galactic Union greets the farmer. The Vegetablians? Yes, we know them. Lovely folks.",
+        "Just don't tell them we know. They try very hard to be scary»"
+      ]
+    },
+    {
+      "Id": "s12_flowers",
+      "When": "flowers>=3",
+      "Speaker": "tomato2",
+      "Ru": [
+        "К тебе ходят другие люди и сажают цветы. Просто так.",
+        "Командор говорит, это хитрый план. Я думаю, это мило. Не говори Командору, что я так думаю."
+      ],
+      "En": [
+        "Other humans visit you and plant flowers. Just because.",
+        "The Commander says it's a cunning plan. I think it's nice. Don't tell the Commander I think so."
+      ]
+    },
+    {
+      "Id": "s13_vote",
+      "When": "notes>=5",
+      "Speaker": "commander",
+      "Ru": [
+        "Мы посовещались. Голосовали 4 к 3, один воздержался: он лук, он плакал.",
+        "Решено: ты не ешь овощетян. Ты ешь овощи. Это разные вещи. Наверное.",
+        "Будем дружить? Только наклей нам наклейки «НЕСЪЕДОБНЫЙ». На всякий случай."
+      ],
+      "En": [
+        "We held a council. The vote was 4 to 3, one abstained: he is an onion, he was crying.",
+        "Decision: you do not eat Vegetablians. You eat vegetables. Those are different things. Probably.",
+        "Friends? Just put «INEDIBLE» stickers on us. Just in case."
+      ]
+    }
+  ]
+}

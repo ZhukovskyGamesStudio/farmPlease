@@ -22,7 +22,9 @@ namespace Expeditions {
 
         public static ActiveExpedition Active => Save.Active;
         public static bool IsUnlocked => SaveLoadManager.CurrentSave != null && KnowledgeUtils.HasKnowledge(Knowledge.Training) &&
-                                         SaveLoadManager.CurrentSave.CurrentLevel >= ExpeditionsConfig.Instance.UnlockLevel;
+                                         (SaveLoadManager.CurrentSave.Onboarding == null || SaveLoadManager.CurrentSave.Onboarding.Step < 0
+                                             ? SaveLoadManager.CurrentSave.CurrentLevel >= ExpeditionsConfig.Instance.UnlockLevel
+                                             : SaveLoadManager.CurrentSave.Onboarding.Step >= 8);
 
         public static bool IsRegionUnlocked(RegionConfig region) => SaveLoadManager.CurrentSave.CurrentLevel >= region.MinLevel;
 
@@ -106,6 +108,18 @@ namespace Expeditions {
                 return;
             }
 
+            if (!string.IsNullOrEmpty(region.Supply) && region.SupplyAmount > 0) {
+                Crop supply = ParseCrop(region.Supply);
+                if (!needed.ContainsKey(supply)) {
+                    needed[supply] = 0;
+                }
+
+                needed[supply] += region.SupplyAmount;
+                if (!HasCrops(needed)) {
+                    return;
+                }
+            }
+
             SpendCrops(needed);
 
             var open = new HashSet<Vector2Int>();
@@ -138,36 +152,90 @@ namespace Expeditions {
             SaveLoadManager.SaveGame();
         }
 
-        public static void Claim() {
+        /// <summary>What a claim brought besides the backpack: base products, pocket finds. Shown as lines after the backpack closes.</summary>
+        public class ClaimResult {
+            public readonly List<string> Lines = new();
+            public readonly List<RewardItem> Extra = new();
+            public int Notes;
+        }
+
+        public static ClaimResult Claim() {
+            var result = new ClaimResult();
             if (!IsBack) {
-                return;
+                return result;
             }
 
             ActiveExpedition active = Active;
+            RegionConfig region = ExpeditionsConfig.Instance.Region(active.Region);
+            var random = new Random(Guid.NewGuid().GetHashCode());
             var reward = new Reward();
-            foreach (PackedLoot loot in active.Loot) {
-                RewardItem item = reward.Items.Find(i => i.Type == loot.Type);
-                if (item == null) {
-                    reward.Items.Add(new RewardItem { Type = loot.Type, Amount = loot.Amount });
-                } else {
-                    item.Amount += loot.Amount;
+
+            void AddItem(string type, int amount) {
+                if (ExpeditionBases.IsMaterial(type)) {
+                    ExpeditionBases.Add(ExpeditionBases.MaterialId(type), amount);
+                    return;
                 }
+
+                if (type == ExpeditionBases.NOTE) {
+                    result.Notes += amount;
+                    return;
+                }
+
+                RewardItem item = reward.Items.Find(i => i.Type == type);
+                if (item == null) {
+                    reward.Items.Add(new RewardItem { Type = type, Amount = amount });
+                } else {
+                    item.Amount += amount;
+                }
+            }
+
+            foreach (PackedLoot loot in active.Loot) {
+                AddItem(loot.Type, loot.Amount);
+            }
+
+            if (region != null) {
+                (List<RewardItem> baseItems, string line) = ExpeditionBases.Process(region, random);
+                foreach (RewardItem item in baseItems) {
+                    AddItem(item.Type, item.Amount);
+                    result.Extra.Add(item);
+                }
+
+                if (line != null) {
+                    result.Lines.Add(line);
+                }
+            }
+
+            if (Neighbours.FlowerShop.Owns("pocket")) {
+                (string type, int amount) = ResolveType(random.Next(2) == 0 ? "Tool" : "Seed", 1, random);
+                AddItem(type, amount);
+                result.Extra.Add(new RewardItem { Type = type, Amount = amount });
+                result.Lines.Add(L($"Боковой карман: +{amount} {LootName(type)}", $"Side pocket: +{amount} {LootName(type)}"));
             }
 
             RewardUtils.ClaimReward(reward);
 
-            TripConfig trip = ExpeditionsConfig.Instance.Region(active.Region)?.Trip(active.Trip);
+            TripConfig trip = region?.Trip(active.Trip);
             Log("exp_claim", $"{active.Region}|{active.Trip}|late={(Clock.NowTotalMilliseconds - active.EndMs) / 60000}m|" +
                              string.Join(",", reward.Items.Select(i => $"{i.Type}x{i.Amount}")));
 
             Save.FirstTripDone = true;
             Save.TripsCompleted++;
+            bool firstInRegion = !Save.RegionsVisited.Contains(active.Region);
+            ExpeditionBases.CountTrip(active.Region);
             Save.Active = new ActiveExpedition();
             SaveLoadManager.SaveGame();
 
             if (trip != null && trip.Xp > 0) {
                 InventoryManager.Instance.AddXp(trip.Xp);
             }
+
+            Story.StoryManager.AddNotes(result.Notes);
+            Story.StoryManager.Trigger("trip:" + Save.TripsCompleted);
+            if (firstInRegion) {
+                Story.StoryManager.Trigger("region:" + active.Region);
+            }
+
+            return result;
         }
 
         public static void FinishNow() {
@@ -241,7 +309,11 @@ namespace Expeditions {
             return options[options.Count - 1];
         }
 
-        private static (string, int) Resolve(LootConfig loot, Random random) {
+        private static (string, int) Resolve(LootConfig loot, Random random) => ResolveType(loot.Type, loot.Amount, random);
+
+        /// <summary>Turns a loot kind into a concrete reward type: random seed, rarest seed, random tool, or the type itself.</summary>
+        public static (string, int) ResolveType(string type, int amount, Random random) {
+            var loot = new LootConfig { Type = type, Amount = amount };
             switch (loot.Type) {
                 case "Seed": {
                     List<Crop> crops = SeedCrops();
@@ -287,6 +359,14 @@ namespace Expeditions {
         #region Loot view
 
         public static Sprite LootIcon(string type) {
+            if (ExpeditionBases.IsMaterial(type)) {
+                return ExpeditionBases.MaterialIcon(ExpeditionBases.MaterialId(type));
+            }
+
+            if (type == ExpeditionBases.NOTE) {
+                return Gen.Sprite("note");
+            }
+
             if (type == RewardUtils.COINS_KEY) {
                 return ExpeditionsArt.Instance.Coin;
             }
@@ -300,6 +380,14 @@ namespace Expeditions {
         }
 
         public static string LootName(string type) {
+            if (ExpeditionBases.IsMaterial(type)) {
+                return ExpeditionBases.MaterialName(ExpeditionBases.MaterialId(type));
+            }
+
+            if (type == ExpeditionBases.NOTE) {
+                return L("Странная записка", "A strange note");
+            }
+
             if (type == RewardUtils.COINS_KEY) {
                 return L("Монеты", "Coins");
             }

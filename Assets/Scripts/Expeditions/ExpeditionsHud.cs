@@ -79,6 +79,7 @@ namespace Expeditions {
         }
 
         private void Update() {
+            Story.StoryManager.Poll();
             if (Time.unscaledTime < _nextTick) {
                 return;
             }
@@ -110,7 +111,7 @@ namespace Expeditions {
             }
 
             if (back && !_wasBack) {
-                Audio.Instance.PlaySound(Sounds.Collect);
+                Gen.Sfx("fanfare", 0.7f);
             }
 
             _wasBack = back;

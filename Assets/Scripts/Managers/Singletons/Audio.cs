@@ -46,6 +46,16 @@ public class Audio : PreloadableSingleton<Audio> {
         _master.audioMixer.SetFloat("Volume", 1f);
     }
 
+    /// <summary>Plays any clip on the effects sources, e.g. a generated placeholder sound.</summary>
+    public void PlayClip(AudioClip clip, float volume = 1f) {
+        if (clip == null || effectsSource == null || effectsSource.Length == 0) {
+            return;
+        }
+
+        NextSource();
+        effectsSource[_curSource].PlayOneShot(clip, volume);
+    }
+
     private void NextSource() {
         _curSource++;
         if (_curSource > effectsSource.Length - 1)

@@ -13,6 +13,7 @@ namespace Expeditions {
         public int UnlockLevel = 1;
         public HudButtonPlacement HudButton = new();
         public List<RegionConfig> Regions = new();
+        public List<MaterialConfig> Materials = new();
 
         private static ExpeditionsConfig _instance;
 
@@ -28,6 +29,7 @@ namespace Expeditions {
         }
 
         public RegionConfig Region(string id) => Regions.Find(r => r.Id == id);
+        public MaterialConfig Material(string id) => Materials.Find(m => m.Id == id);
     }
 
     [Serializable]
@@ -47,6 +49,12 @@ namespace Expeditions {
         public List<TripConfig> Trips = new();
         public List<string> JournalRu = new();
         public List<string> JournalEn = new();
+
+        /// <summary>Crop needed for every trip here besides the backpack locks, e.g. a pumpkin boat for the ocean.</summary>
+        public string Supply;
+
+        public int SupplyAmount;
+        public BaseConfig Base = new();
 
         public TripConfig Trip(string id) => Trips.Find(t => t.Id == id);
     }
@@ -106,5 +114,32 @@ namespace Expeditions {
         public int Amount = 1;
         public int W = 1, H = 1;
         public int Weight = 10;
+    }
+
+    [Serializable]
+    public class MaterialConfig {
+        public string Id;
+        public string NameRu, NameEn;
+        public string Sprite;
+    }
+
+    [Serializable]
+    public class BaseConfig {
+        public string Id;
+        public string NameRu, NameEn;
+        public string DescRu, DescEn;
+        public string Sprite;
+
+        /// <summary>Each trip to the region hands the base Input and brings back Output x OutputAmount of the base level.</summary>
+        public List<ItemAmount> Input = new();
+
+        public string Output;
+        public List<BaseLevelConfig> Levels = new();
+    }
+
+    [Serializable]
+    public class BaseLevelConfig {
+        public List<ItemAmount> Cost = new();
+        public int OutputAmount = 1;
     }
 }

@@ -33,7 +33,7 @@ namespace Managers {
                 return;
             }
 
-            if (SaveLoadManager.CurrentSave.Energy > 0 && !_isAlreadyClicked) {
+            if (SaveLoadManager.CurrentSave.Energy > 0 && !_isAlreadyClicked && !Onboarding.OnboardingFlow.IsRunning) {
                 UIHud.Instance.BatteryView.ShowHasEnergyAnimation();
                 _isAlreadyClicked = true;
                 return;
@@ -154,7 +154,22 @@ namespace Managers {
             }
         }
 
-        public static long NowTotalMilliseconds => (long)(DateTime.UtcNow - DateTime.MinValue).TotalMilliseconds;
+        public static long NowTotalMilliseconds => (long)(DateTime.UtcNow - DateTime.MinValue).TotalMilliseconds + DebugOffsetMs;
+
+        private const string DEBUG_OFFSET_KEY = "debug_time_offset_ms";
+        private static long? _debugOffsetMs;
+
+        /// <summary>Admin panel time travel: shifts the game's real time forward to test waiting without waiting.</summary>
+        public static long DebugOffsetMs {
+            get {
+                _debugOffsetMs ??= long.TryParse(UnityEngine.PlayerPrefs.GetString(DEBUG_OFFSET_KEY, "0"), out long v) ? v : 0;
+                return _debugOffsetMs.Value;
+            }
+            set {
+                _debugOffsetMs = value;
+                UnityEngine.PlayerPrefs.SetString(DEBUG_OFFSET_KEY, value.ToString());
+            }
+        }
 
         public void SetEnergy(int newEnergy) {
             Save.ClockEnergy = newEnergy;

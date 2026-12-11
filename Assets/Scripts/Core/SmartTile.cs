@@ -16,6 +16,7 @@ public class SmartTile {
     public bool isActive;
 
     private Vector2Int _position;
+    public Vector2Int Position => _position;
     private SmartTilemap _tilemap;
 
     public void Init(SmartTilemap tilemap, TileType type, Vector2Int pos) {

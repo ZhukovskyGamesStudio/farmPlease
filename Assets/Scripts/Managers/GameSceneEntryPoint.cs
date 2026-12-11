@@ -36,6 +36,9 @@ namespace Managers {
             QuestsManager.Instance.TryStartQuestsTimer();
             ExpeditionsHud.Create();
             Neighbours.HelpMarkersView.Create();
+            Neighbours.FarmDecorView.Create();
+            Neighbours.MetaHud.Create();
+            Admin.AdminPanel.Create();
           
             if (KnowledgeUtils.HasKnowledge(Knowledge.Training)) {
                 SmartTilemap.Instance.BrobotAnimTilemap.ShowIdle();
@@ -58,7 +61,9 @@ namespace Managers {
             
             FirstSessionManager firstSessionManager = new();
             firstSessionManager.TryStartFtue();
+            Story.WelcomeBackDialog.TryShow();
             ExpeditionsHud.TryShowReturnOnEnter();
+            Onboarding.OnboardingFlow.TryResume();
             Neighbours.NeighbourHelpUtils.ApplyPendingAsync().Forget();
         }
 

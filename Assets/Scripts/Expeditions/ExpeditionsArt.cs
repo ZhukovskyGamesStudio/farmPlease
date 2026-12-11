@@ -28,6 +28,7 @@ namespace Expeditions {
                 "Rocks" => BiomeRocks,
                 "Forest" => BiomeForest,
                 "Ocean" => BiomeOcean,
+                "Space" => Gen.Sprite("biome_space"),
                 _ => BiomeRocks
             };
     }
