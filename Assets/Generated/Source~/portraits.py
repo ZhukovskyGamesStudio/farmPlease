@@ -1,6 +1,6 @@
 """Story portraits and base cards: small scenes at the size of their box, so nothing is shown scaled up.
 The character stands at its own size on the night sand, like the game's own avatars in Graphics/Sprites/UI/Avatars.
-Run after sprites.py: python portraits.py [--preview out.png]"""
+Run after sprites.py and comfy.py build: python portraits.py [--preview out.png]"""
 import os
 import sys
 from PIL import Image
@@ -23,8 +23,8 @@ DIM = [(9, 9), (26, 4), (35, 20), (16, 22), (40, 2), (5, 31)]
 # speaker sprite -> (portrait name, how it sits: 'stand' on the sand or 'float' in the sky)
 PORTRAITS = {
     'note': ('portrait_note', 'stand'),
-    'vegetablian': ('portrait_tomato', 'stand'),
-    'commander': ('portrait_commander', 'stand'),
+    'ai_tomato': ('portrait_tomato', 'stand'),  # ai_*: made with the local model, see comfy.py
+    'ai_commander': ('portrait_commander', 'stand'),
     'mat_artifact': ('portrait_union', 'float'),
 }
 
