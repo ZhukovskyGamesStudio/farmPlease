@@ -242,6 +242,10 @@ RECIPES = {
     # zimage seed 1: "Tomatovich: a cheerful round red tomato alien with a small green leaf crown on top, big round
     # eyes, rosy cheeks and a small open smile, bust portrait facing the viewer"
     'ai_tomato': ('tomato.png', (36, 36), {}),
+    # zimage seed 3: "a tiny cute walking robot shaped like a pale grey-blue metal watering can, a round handle loop
+    # on top, a spout on the left, its whole front is a dark navy screen showing a simple bright green smiling face,
+    # two short stubby legs, side-front view, very simple chunky shape, icon" -- the farm bot, walking on the map
+    'map_bot': ('bot.png', (24, 22), {'holes': True, 'colours': 12}),
 }
 
 

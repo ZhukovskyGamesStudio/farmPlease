@@ -175,12 +175,18 @@ namespace Expeditions {
             Vector2 tagPos = inSpace ? new Vector2(0, 14) : spot + new Vector2(0, hasBase ? -3 : 0);
             Tag("Tag_" + region.Id, parent, label, unlocked ? Paper : Grey, tagPos);
 
-            bool botHere = ExpeditionsUtils.Active.IsActive && ExpeditionsUtils.Active.Region == region.Id;
+            // The bot walks there while it is away (once it is back, it is home: no marker). Beside the base on the side
+            // facing the planet's centre (markers are centred on the planet), so it never hangs off the edge; or above the tag.
+            bool botHere = ExpeditionsUtils.IsAway && ExpeditionsUtils.Active.Region == region.Id;
             if (botHere) {
-                Image rocket = Icon("Bot", parent, Art.Rocket);
-                RectTransform rect = rocket.rectTransform.PlaceAt(new Vector2(0.5f, 0.5f),
-                    spot + new Vector2(0, inSpace ? -14 : hasBase ? 23 : 12));
-                rect.DOAnchorPosY(rect.anchoredPosition.y + 2, 0.6f).SetEase(Ease.InOutSine).SetLoops(-1, LoopType.Yoyo).SetLink(rocket.gameObject);
+                Image bot = Icon("Bot", parent, Gen.Sprite("map_bot"));
+                float side = spot.x > 0 ? -21 : 21;
+                Vector2 offset = hasBase ? new Vector2(side, inSpace ? -14 : 8) : new Vector2(0, inSpace ? -14 : 15);
+                RectTransform rect = bot.rectTransform.PlaceAt(new Vector2(0.5f, 0.5f), spot + offset);
+                // A little waddle: hop and rock from foot to foot
+                rect.DOAnchorPosY(rect.anchoredPosition.y + 1.5f, 0.3f).SetEase(Ease.OutQuad).SetLoops(-1, LoopType.Yoyo).SetLink(bot.gameObject);
+                rect.localRotation = Quaternion.Euler(0, 0, -6);
+                rect.DOLocalRotate(new Vector3(0, 0, 6), 0.6f).SetEase(Ease.InOutSine).SetLoops(-1, LoopType.Yoyo).SetLink(bot.gameObject);
             }
         }
 
