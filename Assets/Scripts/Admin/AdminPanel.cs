@@ -21,6 +21,7 @@ namespace Admin {
     /// </summary>
     public class AdminPanel : MonoBehaviour {
         private static AdminPanel _instance;
+        private static bool _argSnapshotLoaded;
         private RectTransform _panel, _content;
         private TextMeshProUGUI _status;
         private string _tab = "farm";
@@ -42,6 +43,15 @@ namespace Admin {
 
         public static void Create() {
             if (_instance != null || UIHud.Instance == null) {
+                return;
+            }
+
+            // -loadSnapshot <file>: start the game from a saved snapshot (once per launch).
+            string[] args = Environment.GetCommandLineArgs();
+            int index = Array.IndexOf(args, "-loadSnapshot");
+            if (index >= 0 && index + 1 < args.Length && !_argSnapshotLoaded && System.IO.File.Exists(args[index + 1])) {
+                _argSnapshotLoaded = true;
+                LoadSnapshot(args[index + 1]);
                 return;
             }
 
@@ -99,8 +109,8 @@ namespace Admin {
             (Button close, _) = TextButton("Close", _panel, "x", Grey, Toggle, 5);
             ((RectTransform)close.transform).Place(new Vector2(1, 1), new Vector2(-6, -6), new Vector2(9, 8));
 
-            string[] tabs = { "farm", "time", "trips", "help", "story", "tut", "log" };
-            string[] labels = { "Ферма", "Время", "Походы", "Соседи", "Сюжет", "Обуч.", "Лог" };
+            string[] tabs = { "farm", "time", "trips", "help", "story", "tut", "saves", "log" };
+            string[] labels = { "Ферма", "Время", "Походы", "Соседи", "Сюжет", "Обуч.", "Сейвы", "Лог" };
             for (int i = 0; i < tabs.Length; i++) {
                 string tab = tabs[i];
                 (Button b, _) = TextButton("Tab_" + tab, _panel, labels[i], Grey, () => {
@@ -134,6 +144,7 @@ namespace Admin {
                 case "help": DrawHelp(); break;
                 case "story": DrawStory(); break;
                 case "tut": DrawTutorial(); break;
+                case "saves": DrawSaves(); break;
                 case "log": DrawLog(); break;
             }
 
@@ -205,6 +216,7 @@ namespace Admin {
             Btn("Открыть всё", () => AdminManager.Instance.UnlockEverything(), true);
             Gap();
             Btn("Сбросить сохранение и выйти", () => {
+                SaveSnapshot("before_reset");
                 SaveLoadManager.ClearSave();
                 Clock.DebugOffsetMs = 0;
                 Application.Quit();
@@ -318,6 +330,38 @@ namespace Admin {
                 Onboarding.OnboardingFlow.Restart();
             });
             Btn("Пропустить обучение", Onboarding.OnboardingFlow.Skip);
+        }
+
+        private static string SnapshotsDir => System.IO.Path.Combine(Application.persistentDataPath, "Snapshots");
+
+        /// <summary>Saves the current save as a JSON file: a point to come back to while judging progression.</summary>
+        private static string SaveSnapshot(string label) {
+            System.IO.Directory.CreateDirectory(SnapshotsDir);
+            GameSaveProfile save = SaveLoadManager.CurrentSave;
+            string name = $"{DateTime.Now:MMdd_HHmm}_{label}_lvl{ExpeditionsUtils.ShownLevel(save.CurrentLevel)}_d{save.TotalDays}.json";
+            System.IO.File.WriteAllText(System.IO.Path.Combine(SnapshotsDir, name), SaveLoadManager.GenerateJsonString());
+            return name;
+        }
+
+        private void DrawSaves() {
+            Btn("Сделать снимок", () => {
+                string name = SaveSnapshot("snap");
+                HudToast.Show("Снимок: " + name);
+                Redraw();
+            }, true);
+            Btn("Открыть папку", () => Application.OpenURL("file:///" + SnapshotsDir.Replace('\\', '/')), true);
+            string[] files = System.IO.Directory.Exists(SnapshotsDir)
+                ? System.IO.Directory.GetFiles(SnapshotsDir, "*.json").OrderByDescending(System.IO.File.GetLastWriteTime).Take(6).ToArray()
+                : Array.Empty<string>();
+            foreach (string file in files) {
+                string path = file;
+                Btn("> " + System.IO.Path.GetFileNameWithoutExtension(file), () => LoadSnapshot(path));
+            }
+        }
+
+        public static void LoadSnapshot(string path) {
+            SaveSnapshot("autosave");
+            SaveLoadManager.ReplaceSave(System.IO.File.ReadAllText(path));
         }
 
         private void DrawLog() {

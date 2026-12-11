@@ -205,6 +205,22 @@ namespace Managers {
             TimeManager.GenerateDays(CurrentSave.ParsedDate);
         }
 
+        /// <summary>Admin: replaces the whole save with a JSON snapshot and reloads the game scene.</summary>
+        public static void ReplaceSave(string json) {
+            GameSaveProfile profile = JsonUtility.FromJson<GameSaveProfile>(json);
+            if (profile == null) {
+                throw new ArgumentException("Not a save file");
+            }
+
+            CurrentSave = profile;
+            TryUpdateSave();
+            _needToSave = false;
+            LastSeenAtLoad = -1;
+            RewriteGameSavedData();
+            PlayerPrefs.Save();
+            UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
+        }
+
         public static void ClearSave() {
             PlayerPrefs.DeleteKey(SaveKey);
         }

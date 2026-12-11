@@ -42,7 +42,7 @@ namespace UI {
             _nightAnimation.PlayQueued(NIGHT_DISAPPEAR);
             _nightStarsAnimation.Play(_starsStart.name);
             _nightStarsAnimation.PlayQueued(_starsEnd.name);
-            await UniTask.WaitWhile(() => _nightAnimation.isPlaying);
+            await UniTask.WaitWhile(() => _nightAnimation != null && _nightAnimation.isPlaying);
         }
 
         public async UniTask ChangeEffectCoroutine(HappeningType type, bool isTomorrow) {
@@ -65,11 +65,11 @@ namespace UI {
 
             if (isTomorrow) {
                 _happeningAnimations[type].Play(BEFORE_DAY_APPEAR);
-                await UniTask.WaitWhile(() => _happeningAnimations[type].isPlaying);
+                await UniTask.WaitWhile(() => _happeningAnimations[type] != null && _happeningAnimations[type].isPlaying);
                 _happeningAnimations[type].PlayQueued(BEFORE_DAY_IDLE);
             } else {
                 _happeningAnimations[type].Play(DAY_APPEAR);
-                await UniTask.WaitWhile(() => _happeningAnimations[type].isPlaying);
+                await UniTask.WaitWhile(() => _happeningAnimations[type] != null && _happeningAnimations[type].isPlaying);
                 _happeningAnimations[type].PlayQueued(DAY_IDLE);
             }
         }
@@ -80,7 +80,7 @@ namespace UI {
             }
 
             _happeningAnimations[type].Play(DAY_DISAPPEAR);
-            await UniTask.WaitWhile(() => _happeningAnimations[type].isPlaying);
+            await UniTask.WaitWhile(() => _happeningAnimations[type] != null && _happeningAnimations[type].isPlaying);
         }
 
         private List<HappeningType> NoneHappenings => new List<HappeningType>() {

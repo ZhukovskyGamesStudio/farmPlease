@@ -65,7 +65,11 @@ namespace Managers {
                     cur += Time.deltaTime;
                 }
 
-                UIHud.Instance.ClockView.SetClockArrowRotation(-360 * (cur / timeLeft));
+                // The HUD is rebuilt when the scene reloads (admin snapshots): skip the frame without one
+                if (UIHud.Instance != null && UIHud.Instance.ClockView != null) {
+                    UIHud.Instance.ClockView.SetClockArrowRotation(-360 * (cur / timeLeft));
+                }
+
                 yield return new WaitForEndOfFrame();
             }
 
