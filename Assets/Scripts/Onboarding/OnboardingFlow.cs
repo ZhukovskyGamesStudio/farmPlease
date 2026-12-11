@@ -257,9 +257,10 @@ namespace Onboarding {
             }
 
             _card.DOKill(true);
-            _card.DOAnchorPosY(-40, 0.2f).From().SetEase(Ease.OutQuad).SetSnapping(true).SetLink(_card.gameObject);
+            _card.DOAnchorPosY(-40, 0.2f).From().SetEase(Ease.OutQuad).SetLink(_card.gameObject);
             _portrait.rectTransform.DOKill(true);
-            _portrait.rectTransform.DOAnchorPosY(2, 0.1f).SetLoops(2, LoopType.Yoyo).SetSnapping(true).SetLink(_portrait.gameObject);
+            _portrait.rectTransform.localScale = Vector3.one;
+            _portrait.rectTransform.DOPunchScale(Vector3.one * 0.2f, 0.4f).SetLink(_portrait.gameObject);
             Gen.Sfx("blip_talk", 0.6f);
             ApplyUi();
             PointAt(target);
@@ -280,7 +281,7 @@ namespace Onboarding {
             _arrow.anchorMin = _arrow.anchorMax = new Vector2(rightSide ? 0 : 1, 0.5f);
             float x = rightSide ? -9 : 9;
             _arrow.anchoredPosition = new Vector2(x, 0);
-            _arrow.DOAnchorPosX(x + (rightSide ? -3 : 3), 0.4f).SetLoops(-1, LoopType.Yoyo).SetEase(Ease.InOutSine).SetSnapping(true)
+            _arrow.DOAnchorPosX(x + (rightSide ? -3 : 3), 0.4f).SetLoops(-1, LoopType.Yoyo).SetEase(Ease.InOutSine)
                 .SetLink(_arrow.gameObject);
         }
 

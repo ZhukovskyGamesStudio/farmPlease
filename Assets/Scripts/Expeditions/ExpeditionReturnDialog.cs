@@ -78,9 +78,8 @@ namespace Expeditions {
             Image bag = Icon("ClosedBag", _stage, Art.Backpack, 3);
             bag.rectTransform.PlaceAt(new Vector2(0.5f, 0.5f), Vector2.zero);
             Button(bag, () => OpenBag(bag));
-            bag.color = new Color(1, 1, 1, 0);
-            bag.DOFade(1, 0.2f).SetDelay(0.15f).SetLink(bag.gameObject);
-            bag.rectTransform.DOAnchorPosY(-16, 0.45f).From().SetEase(Ease.OutBack).SetDelay(0.15f).SetSnapping(true).SetLink(bag.gameObject);
+            bag.rectTransform.localScale = Vector3.zero;
+            bag.rectTransform.DOScale(1, 0.5f).SetEase(Ease.OutBack).SetDelay(0.15f).SetLink(bag.gameObject);
         }
 
         private void BuildJournal() {
@@ -109,8 +108,8 @@ namespace Expeditions {
             _hint.text = L("Нажимай на находки", "Tap the finds");
             bag.raycastTarget = false;
             Sequence open = DOTween.Sequence().SetLink(gameObject);
-            open.Append(bag.rectTransform.DOShakeAnchorPos(0.35f, new Vector2(3, 0), 14).SetSnapping(true));
-            open.Append(bag.DOFade(0, 0.15f));
+            open.Append(bag.rectTransform.DOShakeRotation(0.35f, new Vector3(0, 0, 18), 14));
+            open.Append(bag.rectTransform.DOScale(0, 0.2f).SetEase(Ease.InBack));
             open.AppendCallback(() => {
                 Destroy(bag.gameObject);
                 BuildGrid();
@@ -126,10 +125,8 @@ namespace Expeditions {
                 }
             });
 
-            var appear = body.gameObject.AddComponent<CanvasGroup>();
-            appear.alpha = 0;
-            appear.DOFade(1, 0.2f).SetLink(body.gameObject);
-            body.DOAnchorPosY(8, 0.3f).From().SetEase(Ease.OutQuad).SetSnapping(true).SetLink(body.gameObject);
+            body.localScale = Vector3.zero;
+            body.DOScale(1, 0.35f).SetEase(Ease.OutBack).SetLink(body.gameObject);
 
             Transform grid = body.Find("Grid");
             foreach (PackedLoot loot in active.Loot) {
@@ -171,15 +168,14 @@ namespace Expeditions {
                 glow.transform.SetAsFirstSibling();
                 glow.raycastTarget = false;
                 glow.DOFade(0, 0.8f).SetLink(glow.gameObject);
+                view.Back.transform.DORotate(new Vector3(0, 0, 360), 0.4f, RotateMode.FastBeyond360).SetLink(view.Back.gameObject);
             }
 
             Destroy(view.Question);
             view.Icon.DOColor(Color.white, 0.25f).SetLink(view.Icon.gameObject);
-            // The find jumps out of its cell by two pixels and lands back
-            RectTransform icon = view.Icon.rectTransform;
-            icon.DOKill(true);
-            icon.DOAnchorPosY(icon.anchoredPosition.y + (rare ? 4 : 2), rare ? 0.15f : 0.1f).SetLoops(2, LoopType.Yoyo).SetEase(Ease.OutQuad)
-                .SetSnapping(true).SetLink(icon.gameObject);
+            view.Back.rectTransform.DOKill(true);
+            view.Back.rectTransform.localScale = Vector3.one;
+            view.Back.rectTransform.DOPunchScale(Vector3.one * 0.35f, 0.3f, 6).SetLink(view.Back.gameObject);
 
             if (view.Loot.Amount > 1) {
                 // Just the number on a small paper tag in the corner (the caption below says "x2" in full):
@@ -197,17 +193,16 @@ namespace Expeditions {
             }
 
             _caption.text = $"{ExpeditionsUtils.LootName(view.Loot.Type)} x{view.Loot.Amount}";
-            _caption.DOKill();
-            _caption.alpha = 0.3f;
-            _caption.DOFade(1, 0.2f).SetLink(_caption.gameObject);
+            _caption.rectTransform.DOKill(true);
+            _caption.rectTransform.localScale = Vector3.one;
+            _caption.rectTransform.DOPunchScale(Vector3.one * 0.15f, 0.2f).SetLink(_caption.gameObject);
 
             bool allRevealed = _items.TrueForAll(i => i.Revealed);
             _openAll.gameObject.SetActive(!allRevealed && _items.Count > 4);
             if (allRevealed && !_claim.gameObject.activeSelf) {
                 _hint.text = "";
                 _claim.gameObject.SetActive(true);
-                var r = (RectTransform)_claim.transform;
-                r.DOAnchorPosY(r.anchoredPosition.y - 6, 0.25f).From().SetEase(Ease.OutBack).SetSnapping(true).SetLink(_claim.gameObject);
+                _claim.transform.DOPunchScale(Vector3.one * 0.25f, 0.4f).SetLink(_claim.gameObject);
             }
         }
 
@@ -250,6 +245,7 @@ namespace Expeditions {
                     fly.Append(icon.DOAnchorPosY(icon.anchoredPosition.y - 120, 0.45f).SetEase(Ease.InBack));
                 }
 
+                fly.Join(icon.DOScale(0.4f, 0.45f));
                 fly.Join(item.Icon.DOFade(0, 0.45f).SetEase(Ease.InQuad));
                 delay += 0.04f;
             }

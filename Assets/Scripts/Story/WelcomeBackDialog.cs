@@ -103,11 +103,11 @@ namespace Story {
                 TextMeshProUGUI text = Text("Text", r, rows[i].text, 0, Paper, TextAlignmentOptions.Left);
                 text.textWrappingMode = TextWrappingModes.NoWrap;
                 text.rectTransform.Place(new Vector2(0, 0.5f), new Vector2(18 + 82, 0), new Vector2(164, 8));
-                // Rows slide in from the left in whole pixels and fade in
+                // Rows slide in from the left and fade in
                 var group = r.gameObject.AddComponent<CanvasGroup>();
                 group.alpha = 0;
                 group.DOFade(1, 0.2f).SetDelay(0.15f + i * 0.12f).SetLink(r.gameObject);
-                r.DOAnchorPosX(-10, 0.25f).From().SetDelay(0.15f + i * 0.12f).SetEase(Ease.OutQuad).SetSnapping(true).SetLink(r.gameObject);
+                r.DOAnchorPosX(-10, 0.25f).From().SetDelay(0.15f + i * 0.12f).SetEase(Ease.OutQuad).SetLink(r.gameObject);
             }
 
             (Button play, _) = TextButton("Play", c, L("На ферму!", "To the farm!"), Green, () => {
@@ -116,7 +116,7 @@ namespace Story {
             });
             ((RectTransform)play.transform).Place(new Vector2(0.5f, 0), new Vector2(0, 10), new Vector2(60, 11));
 
-            c.DOAnchorPosY(-12, 0.25f).From().SetEase(Ease.OutQuad).SetSnapping(true).SetLink(c.gameObject);
+            c.DOAnchorPosY(-12, 0.25f).From().SetEase(Ease.OutQuad).SetLink(c.gameObject);
             Gen.Sfx("chime", 0.7f);
         }
 

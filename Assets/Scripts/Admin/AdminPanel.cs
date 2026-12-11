@@ -86,7 +86,7 @@ namespace Admin {
             _instance.transform.SetAsLastSibling();
             if (show) {
                 _instance._panel.anchoredPosition = new Vector2(-PANEL_W / 2f, 0);
-                _instance._panel.DOAnchorPosX(PANEL_W / 2f, 0.2f).SetEase(Ease.OutQuad).SetSnapping(true).SetLink(_instance.gameObject);
+                _instance._panel.DOAnchorPosX(PANEL_W / 2f, 0.2f).SetEase(Ease.OutQuad).SetLink(_instance.gameObject);
                 _instance.Redraw();
             }
         }

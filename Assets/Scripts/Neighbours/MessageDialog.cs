@@ -47,7 +47,7 @@ namespace Neighbours {
                 CloseByButton);
             ((RectTransform)ok.transform).Place(new Vector2(0.5f, 0), new Vector2(0, 10), new Vector2(84, 11));
 
-            window.rectTransform.DOAnchorPosY(-12, 0.25f).From().SetEase(Ease.OutQuad).SetSnapping(true).SetLink(window.gameObject);
+            window.rectTransform.DOAnchorPosY(-12, 0.25f).From().SetEase(Ease.OutQuad).SetLink(window.gameObject);
             await base.Show(onClose, onHideUI);
         }
     }

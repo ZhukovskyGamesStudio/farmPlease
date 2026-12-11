@@ -70,14 +70,19 @@ namespace Expeditions {
             // "!" in a 5x7 tag on the corner
             Image badge = Image("Badge", _button, null, Accent);
             badge.rectTransform.anchorMin = badge.rectTransform.anchorMax = new Vector2(1, 1);
-            badge.rectTransform.pivot = new Vector2(1, 1);
-            badge.rectTransform.anchoredPosition = new Vector2(1, 1);
+            badge.rectTransform.pivot = new Vector2(0.5f, 0.5f); // turns about its middle when it wiggles
+            badge.rectTransform.anchoredPosition = new Vector2(-1.5f, -2.5f);
             badge.rectTransform.sizeDelta = new Vector2(5, 7);
             TextMeshProUGUI mark = Label("Mark", badge.transform, "!", Ink);
             mark.rectTransform.anchorMin = mark.rectTransform.anchorMax = new Vector2(0.5f, 0);
             mark.rectTransform.pivot = new Vector2(0.5f, 0);
             mark.rectTransform.anchoredPosition = Vector2.zero;
             _badge = badge.gameObject;
+            // A wiggle every couple of seconds; effects may leave the grid, the snapper puts it back at rest
+            DOTween.Sequence()
+                .Append(badge.rectTransform.DOPunchRotation(new Vector3(0, 0, 25), 0.6f, 8, 0.5f))
+                .AppendInterval(1.4f)
+                .SetLoops(-1).SetLink(badge.gameObject);
         }
 
         private void OnClick() {
@@ -129,18 +134,12 @@ namespace Expeditions {
         }
 
         private void SetPulse(bool on) {
-            // A hop of whole pixels rather than a scale pulse, so the button stays on the pixel grid
-            RectTransform frame = (RectTransform)_button.Find("Frame");
             if (on && _pulse == null) {
-                _pulse = DOTween.Sequence()
-                    .Append(frame.DOAnchorPosY(2, 0.18f).SetEase(Ease.OutQuad).SetSnapping(true))
-                    .Append(frame.DOAnchorPosY(0, 0.18f).SetEase(Ease.InQuad).SetSnapping(true))
-                    .AppendInterval(1.2f)
-                    .SetLoops(-1).SetLink(gameObject);
+                _pulse = _button.DOScale(1.08f, 0.5f).SetLoops(-1, LoopType.Yoyo).SetEase(Ease.InOutSine).SetLink(gameObject);
             } else if (!on && _pulse != null) {
                 _pulse.Kill();
                 _pulse = null;
-                frame.anchoredPosition = Vector2.zero;
+                _button.localScale = Vector3.one;
             }
         }
 

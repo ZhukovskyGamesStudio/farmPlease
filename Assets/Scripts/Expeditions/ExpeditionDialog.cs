@@ -317,7 +317,7 @@ namespace Expeditions {
             if (!_baseView && ExpeditionBases.CanBuild(_region)) {
                 Image dot = Image("Dot", bases.transform, Art.Cell, Red, true);
                 dot.rectTransform.Place(new Vector2(1, 1), new Vector2(-1, -1), new Vector2(5, 5));
-                dot.DOFade(0.35f, 0.5f).SetLoops(-1, LoopType.Yoyo).SetLink(dot.gameObject);
+                dot.rectTransform.DOScale(1.3f, 0.5f).SetLoops(-1, LoopType.Yoyo).SetEase(Ease.InOutSine).SetLink(dot.gameObject);
             }
         }
 
@@ -505,7 +505,8 @@ namespace Expeditions {
                 Transform s = _right.Find("Card/Sprite");
                 if (s != null) {
                     var r = (RectTransform)s;
-                    r.DOAnchorPosY(r.anchoredPosition.y + 6, 0.3f).From().SetEase(Ease.OutBounce).SetSnapping(true).SetLink(s.gameObject);
+                    r.DOAnchorPosY(r.anchoredPosition.y + 6, 0.3f).From().SetEase(Ease.OutBounce).SetLink(s.gameObject);
+                    r.DOPunchScale(new Vector3(0.15f, -0.1f), 0.4f, 6).SetLink(s.gameObject);
                 }
             });
             ((RectTransform)build.transform).Place(new Vector2(0.5f, 0), new Vector2(0, 8), new Vector2(56, 11));
@@ -588,7 +589,7 @@ namespace Expeditions {
 
             Image bag = Icon("Bag", _right, Art.Backpack, 2);
             RectTransform rect = bag.rectTransform.PlaceAt(new Vector2(0.5f, 0.5f), new Vector2(0, 6));
-            rect.DOAnchorPosY(rect.anchoredPosition.y + 3, 0.35f).SetEase(Ease.OutQuad).SetLoops(-1, LoopType.Yoyo).SetLink(bag.gameObject);
+            rect.DOPunchScale(Vector3.one * 0.1f, 0.8f, 2).SetLoops(-1).SetLink(bag.gameObject);
 
             (Button open, _) = TextButton("Open", _right, L("Открыть рюкзак", "Open the backpack"), Green, () => {
                 CloseByButton();

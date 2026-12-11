@@ -228,7 +228,7 @@ namespace Neighbours {
         private void Shake() {
             var rect = (RectTransform)transform;
             rect.DOKill(true);
-            rect.DOShakeAnchorPos(0.3f, new Vector2(3, 0), 20).SetSnapping(true).SetLink(gameObject);
+            rect.DOShakeAnchorPos(0.3f, new Vector2(3, 0), 20).SetLink(gameObject);
         }
 
         private void OnDestroy() {

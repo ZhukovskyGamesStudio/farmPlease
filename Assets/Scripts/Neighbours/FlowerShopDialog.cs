@@ -41,7 +41,7 @@ namespace Neighbours {
             window.raycastTarget = true;
             _window = window.rectTransform.Place(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(252, 140));
             _window.anchoredPosition = new Vector2(0, -12);
-            _window.DOAnchorPosY(0, 0.2f).SetEase(Ease.OutQuad).SetSnapping(true).SetLink(_window.gameObject);
+            _window.DOAnchorPosY(0, 0.2f).SetEase(Ease.OutQuad).SetLink(_window.gameObject);
 
             Image awning = Icon("Awning", _window, Gen.Sprite("flower_shop"));
             awning.rectTransform.PlaceAt(new Vector2(0, 1), new Vector2(10, -9));
@@ -172,7 +172,7 @@ namespace Neighbours {
                     DOVirtual.DelayedCall(0.2f, Redraw).SetLink(gameObject);
                 } else {
                     Gen.Sfx("error");
-                    p.DOShakeAnchorPos(0.25f, new Vector2(2, 0), 20).SetSnapping(true).SetLink(p.gameObject);
+                    p.DOShakeAnchorPos(0.25f, new Vector2(2, 0), 20).SetLink(p.gameObject);
                 }
             });
             RectTransform b = ((RectTransform)buy.transform).Place(new Vector2(0.5f, 0), new Vector2(0, 9), new Vector2(60, 11));
@@ -234,7 +234,7 @@ namespace Neighbours {
                 c.rectTransform.pivot = new Vector2(1, 0);
                 c.rectTransform.anchoredPosition = new Vector2(-3, 1);
                 r.anchoredPosition += new Vector2(-8, 0);
-                r.DOAnchorPosX(0, 0.15f).SetDelay(i * 0.04f).SetSnapping(true).SetLink(row.gameObject);
+                r.DOAnchorPosX(0, 0.15f).SetDelay(i * 0.04f).SetLink(row.gameObject);
             }
         }
 

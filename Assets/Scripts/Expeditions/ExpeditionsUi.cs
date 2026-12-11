@@ -1,7 +1,4 @@
 using System;
-using DG.Tweening;
-using DG.Tweening.Core;
-using DG.Tweening.Plugins.Options;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -250,23 +247,6 @@ namespace Expeditions {
             Image image = Icon(name, parent, sprite, scale);
             image.rectTransform.PlaceAt(new Vector2(0.5f, 0.5f), Vector2.zero);
             return image;
-        }
-
-        /// <summary>Makes a position tween move in whole units, so animated pixel UI stays on the grid.</summary>
-        public static T SetSnapping<T>(this T tween, bool snapping) where T : Tween {
-            switch (tween) {
-                case TweenerCore<Vector2, Vector2, VectorOptions> v2:
-                    v2.plugOptions.snapping = snapping;
-                    break;
-                case TweenerCore<Vector3, Vector3, VectorOptions> v3:
-                    v3.plugOptions.snapping = snapping;
-                    break;
-                case TweenerCore<Vector3, Vector3[], Vector3ArrayOptions> shake:
-                    shake.plugOptions.snapping = snapping;
-                    break;
-            }
-
-            return tween;
         }
 
         public static void DestroyChildren(Transform parent) {

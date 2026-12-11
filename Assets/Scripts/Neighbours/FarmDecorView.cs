@@ -67,19 +67,17 @@ namespace Neighbours {
                 holder.sizeDelta = new Vector2(sprite.rect.width, sprite.rect.height);
                 Image image = Image("Image", holder, sprite, Color.white);
                 image.rectTransform.Stretch();
+                image.rectTransform.pivot = new Vector2(0.5f, 0); // sways and breathes from its foot
                 if (spot.Key == "mailbox") {
                     Button(image, ShowHelpers);
-                    // A hop now and then says "open me", in whole pixels
-                    DOTween.Sequence()
-                        .AppendInterval(2.5f)
-                        .Append(image.rectTransform.DOAnchorPosY(1, 0.12f).SetSnapping(true))
-                        .Append(image.rectTransform.DOAnchorPosY(0, 0.12f).SetSnapping(true))
-                        .SetLoops(-1).SetLink(image.gameObject);
+                    image.rectTransform.DORotate(new Vector3(0, 0, 3), 1.2f).SetLoops(-1, LoopType.Yoyo).SetEase(Ease.InOutSine).SetLink(image.gameObject);
+                } else if (spot.Key == "flamingo") {
+                    image.rectTransform.DOScaleY(0.95f, 0.9f).SetLoops(-1, LoopType.Yoyo).SetEase(Ease.InOutSine).SetLink(image.gameObject);
                 }
 
                 if (!before.Contains(spot.Key)) {
                     // New decor drops onto the sand
-                    image.rectTransform.DOAnchorPosY(14, 0.45f).From().SetEase(Ease.OutBounce).SetDelay(0.3f).SetSnapping(true)
+                    image.rectTransform.DOAnchorPosY(14, 0.45f).From().SetEase(Ease.OutBounce).SetDelay(0.3f)
                         .SetLink(holder.gameObject);
                 }
 

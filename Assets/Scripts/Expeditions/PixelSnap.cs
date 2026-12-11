@@ -5,13 +5,20 @@ using UnityEngine;
 namespace Expeditions {
     /// <summary>
     /// Keeps a code-built UI on the pixel grid: every rect under this one gets its bottom-left corner on a whole
-    /// canvas unit, and every text gets its first glyph's pen position and baseline on one. Runs after animations
-    /// each frame, so moving things step pixel by pixel; things being scaled are left alone until they settle.
+    /// canvas unit, and every text gets its first glyph's pen position and baseline on one.
+    /// Only things at rest are snapped. Animations and effects keep their sub-pixel motion, which is what makes them
+    /// smooth: a rect that something else moved since the last frame, or that is rotated or scaled, is left alone
+    /// together with everything under it, and snaps back onto the grid a couple of frames after it stops.
     /// </summary>
     [DisallowMultipleComponent]
     public class PixelSnap : MonoBehaviour {
         private const float EPSILON = 0.01f;
+        private const int SETTLE_FRAMES = 2;
         private readonly List<RectTransform> _rects = new();
+        private readonly Dictionary<RectTransform, Vector3> _lastPosition = new();
+        private readonly Dictionary<RectTransform, int> _still = new();
+        private readonly HashSet<Transform> _free = new();
+        private readonly List<RectTransform> _stale = new();
         private readonly Vector3[] _corners = new Vector3[4];
         private RectTransform _canvas;
         private int _frame;
@@ -29,16 +36,19 @@ namespace Expeditions {
             if (_frame++ % 15 == 0 || _rects.Count == 0) {
                 _rects.Clear();
                 GetComponentsInChildren(true, _rects);
+                Prune();
             }
 
             float canvasScale = _canvas.lossyScale.x;
+            _free.Clear();
+            // Parents come before their children in this list, so "free" passes down the hierarchy
             foreach (RectTransform rect in _rects) {
                 if (rect == null || !rect.gameObject.activeInHierarchy || rect == transform && rect.parent == _canvas) {
                     continue;
                 }
 
-                // Mid-animation scale: snapping would only fight the tween
-                if (Mathf.Abs(rect.lossyScale.x / canvasScale - 1) > EPSILON || Mathf.Abs(rect.lossyScale.y / canvasScale - 1) > EPSILON) {
+                if (IsAnimated(rect, canvasScale)) {
+                    _free.Add(rect);
                     continue;
                 }
 
@@ -56,7 +66,52 @@ namespace Expeditions {
                 if (Mathf.Abs(frac.x) > EPSILON || Mathf.Abs(frac.y) > EPSILON) {
                     rect.anchoredPosition -= frac;
                 }
+
+                _lastPosition[rect] = rect.localPosition;
             }
+        }
+
+        /// <summary>Forgets destroyed rects; the rest keep their history, or a looping tween would snap on every refresh.</summary>
+        private void Prune() {
+            _stale.Clear();
+            foreach (RectTransform rect in _lastPosition.Keys) {
+                if (rect == null) {
+                    _stale.Add(rect);
+                }
+            }
+
+            foreach (RectTransform rect in _stale) {
+                _lastPosition.Remove(rect);
+                _still.Remove(rect);
+            }
+        }
+
+        /// <summary>Moving (by anything but this snapper), rotated, scaled, or under such a parent.</summary>
+        private bool IsAnimated(RectTransform rect, float canvasScale) {
+            if (rect.parent != null && _free.Contains(rect.parent)) {
+                return true;
+            }
+
+            if (rect.localRotation != Quaternion.identity ||
+                Mathf.Abs(rect.lossyScale.x / canvasScale - 1) > EPSILON || Mathf.Abs(rect.lossyScale.y / canvasScale - 1) > EPSILON) {
+                return true;
+            }
+
+            Vector3 position = rect.localPosition;
+            if (_lastPosition.TryGetValue(rect, out Vector3 last) && (position - last).sqrMagnitude > EPSILON * EPSILON) {
+                _still[rect] = 0;
+                _lastPosition[rect] = position;
+                return true;
+            }
+
+            _lastPosition[rect] = position;
+            int still = _still.TryGetValue(rect, out int s) ? s : SETTLE_FRAMES;
+            if (still < SETTLE_FRAMES) {
+                _still[rect] = still + 1;
+                return true;
+            }
+
+            return false;
         }
 
         private Vector2 Fraction(Vector3 world) {

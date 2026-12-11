@@ -59,7 +59,7 @@ namespace Neighbours {
                 RectTransform holder = Rect("Mark", transform).Place(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(12, 12));
                 Image icon = Icon("Icon", holder, sprite);
                 icon.rectTransform.PlaceAt(new Vector2(0.5f, 0.5f), Vector2.zero);
-                icon.rectTransform.DOAnchorPosY(2, 0.7f).SetLoops(-1, LoopType.Yoyo).SetEase(Ease.InOutSine).SetSnapping(true).SetLink(icon.gameObject);
+                icon.rectTransform.DOAnchorPosY(2, 0.7f).SetLoops(-1, LoopType.Yoyo).SetEase(Ease.InOutSine).SetLink(icon.gameObject);
                 _icons.Add((mark, holder));
             }
 

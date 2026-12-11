@@ -64,8 +64,8 @@ namespace Neighbours {
             frame.rectTransform.Stretch();
             Button(frame, () => {
                 Gen.Sfx("tick");
-                frame.rectTransform.DOKill(true);
-                frame.rectTransform.DOAnchorPosY(-1, 0.08f).SetLoops(2, LoopType.Yoyo).SetSnapping(true).SetLink(root.gameObject);
+                root.DOKill(true);
+                root.DOPunchScale(Vector3.one * 0.15f, 0.2f).SetLink(root.gameObject);
                 onClick();
             });
             FitIcon("Icon", frame.transform, Gen.Sprite(sprite), new Vector2(12, 12));
@@ -79,7 +79,7 @@ namespace Neighbours {
 
             Image dot = Image("Dot", root, ExpeditionsArt.Instance.Cell, Red, true);
             dot.rectTransform.Place(new Vector2(1, 1), new Vector2(-1, -1), new Vector2(5, 5));
-            dot.DOFade(0.35f, 0.5f).SetLoops(-1, LoopType.Yoyo).SetLink(dot.gameObject);
+            dot.rectTransform.DOScale(1.3f, 0.5f).SetLoops(-1, LoopType.Yoyo).SetEase(Ease.InOutSine).SetLink(dot.gameObject);
 
             _entries.Add(new Entry {
                 Id = id, Root = root, Count = countText, Dot = dot.gameObject, Visible = visible, CountText = count, Attention = attention
@@ -101,7 +101,7 @@ namespace Neighbours {
                 bool show = SaveLoadManager.CurrentSave != null && entry.Visible();
                 if (show && !entry.Root.gameObject.activeSelf) {
                     var frame = (RectTransform)entry.Root.Find("Frame");
-                    frame.DOAnchorPosY(8, 0.35f).From().SetEase(Ease.OutBounce).SetSnapping(true).SetLink(entry.Root.gameObject);
+                    frame.DOAnchorPosY(8, 0.35f).From().SetEase(Ease.OutBounce).SetLink(entry.Root.gameObject);
                 }
 
                 entry.Root.gameObject.SetActive(show);

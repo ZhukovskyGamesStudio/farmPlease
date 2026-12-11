@@ -54,7 +54,7 @@ namespace Story {
             frame.raycastTarget = false;
             Image portrait = FitIcon("Portrait", frame.transform, Gen.Sprite(speaker.Sprite), new Vector2(48, 48));
             _portrait = portrait.rectTransform;
-            _portrait.DOAnchorPosY(1, 0.6f).SetLoops(-1, LoopType.Yoyo).SetEase(Ease.InOutSine).SetSnapping(true).SetLink(portrait.gameObject);
+            _portrait.DOAnchorPosY(1, 0.6f).SetLoops(-1, LoopType.Yoyo).SetEase(Ease.InOutSine).SetLink(portrait.gameObject);
 
             TextMeshProUGUI name = Text("Name", _card, ExpeditionsUtils.L(speaker.NameRu, speaker.NameEn), 0,
                 isNote ? LeatherDark : Accent, TextAlignmentOptions.TopLeft, big: true);
@@ -67,10 +67,10 @@ namespace Story {
             _more.rectTransform.anchorMin = _more.rectTransform.anchorMax = new Vector2(1, 0);
             _more.rectTransform.pivot = new Vector2(1, 0);
             _more.rectTransform.anchoredPosition = new Vector2(-5, 2);
-            _more.rectTransform.DOAnchorPosY(4, 0.4f).SetLoops(-1, LoopType.Yoyo).SetSnapping(true).SetLink(_more.gameObject);
+            _more.rectTransform.DOAnchorPosY(4, 0.4f).SetLoops(-1, LoopType.Yoyo).SetLink(_more.gameObject);
 
             _card.anchoredPosition = new Vector2(0, -60);
-            _card.DOAnchorPosY(37, 0.35f).SetEase(Ease.OutBack).SetSnapping(true).SetLink(_card.gameObject);
+            _card.DOAnchorPosY(37, 0.35f).SetEase(Ease.OutBack).SetLink(_card.gameObject);
             Gen.Sfx(isNote ? "zip" : "blip_talk");
             Next();
         }
@@ -100,11 +100,11 @@ namespace Story {
                     if (v - lastBlip >= 6) {
                         lastBlip = v;
                         Gen.Sfx("tick", 0.35f);
-                        // The speaker hops a pixel with the blip, as if talking
+                        // The speaker squishes with the blip, as if talking
                         var frameRect = (RectTransform)_portrait.parent;
                         frameRect.DOKill(true);
-                        frameRect.DOAnchorPosY(frameRect.anchoredPosition.y + 1, 0.06f).SetLoops(2, LoopType.Yoyo).SetSnapping(true)
-                            .SetLink(frameRect.gameObject);
+                        frameRect.localScale = Vector3.one;
+                        frameRect.DOPunchScale(new Vector3(0.06f, -0.06f), 0.12f, 1).SetLink(frameRect.gameObject);
                     }
                 }, total, total * 0.025f)
                 .SetEase(Ease.Linear)
