@@ -399,7 +399,7 @@ namespace Expeditions {
 
             Crop crop = ExpeditionsUtils.ParseCrop(lockConfig.Crop);
             bool loaded = _loaded.Contains(cell);
-            Image cropIcon = FitIcon("Crop", image.transform, CropsTable.CropByType(crop)?.VegSprite, new Vector2(CELL, CELL));
+            Image cropIcon = CenteredIcon("Crop", image.transform, CropsTable.CropByType(crop)?.VegSprite);
             cropIcon.color = loaded ? Color.white : new Color(1, 1, 1, 0.45f);
             Button(image, () => ToggleGroup(cell, crop));
         }
@@ -450,12 +450,15 @@ namespace Expeditions {
             int level = ExpeditionBases.Level(_region.Id);
             BaseLevelConfig next = ExpeditionBases.NextLevel(_region);
 
-            // Card: the base at 2x, its name, what it does and what one trip turns into what
+            // Card: the base in a little scene of its own size, its name, what it does and what one trip turns into what
             Image card = Image("Card", _right, Art.Cell, PanelDark, true);
             card.rectTransform.Place(new Vector2(0.5f, 1), new Vector2(0, -42), new Vector2(RIGHT_W - 4, 50));
 
-            Image sprite = Icon("Sprite", card.transform, Gen.Sprite(level > 0 ? config.Sprite : "base_site"), 2);
-            sprite.rectTransform.PlaceAt(new Vector2(0, 0.5f), new Vector2(19, 0));
+            // In a 1 px frame, like the story portraits
+            Image frame = Image("Frame", card.transform, null, new Color(0.04f, 0.04f, 0.09f));
+            frame.rectTransform.Place(new Vector2(0, 0.5f), new Vector2(18, 0), new Vector2(34, 32));
+            frame.gameObject.AddComponent<RectMask2D>(); // the build bounce stays inside the frame
+            Image sprite = CenteredIcon("Sprite", frame.transform, Gen.Sprite((level > 0 ? config.Sprite : "base_site") + "_scene"));
 
             string name = L(config.NameRu, config.NameEn) + (level > 0 ? L($" · ур. {level}", $" · lvl {level}") : "");
             TextMeshProUGUI title = Text("Name", card.transform, name, 0, Accent, TextAlignmentOptions.TopLeft);
@@ -502,7 +505,7 @@ namespace Expeditions {
                 ExpeditionBases.Build(_region);
                 Gen.Sfx("build");
                 Redraw();
-                Transform s = _right.Find("Card/Sprite");
+                Transform s = _right.Find("Card/Frame/Sprite");
                 if (s != null) {
                     var r = (RectTransform)s;
                     r.DOAnchorPosY(r.anchoredPosition.y + 6, 0.3f).From().SetEase(Ease.OutBounce).SetLink(s.gameObject);
@@ -587,7 +590,7 @@ namespace Expeditions {
         private void DrawBack() {
             RightTitle(L("Бот вернулся!", "The bot is back!"));
 
-            Image bag = Icon("Bag", _right, Art.Backpack, 2);
+            Image bag = Icon("Bag", _right, Gen.Sprite("backpack_mid"));
             RectTransform rect = bag.rectTransform.PlaceAt(new Vector2(0.5f, 0.5f), new Vector2(0, 6));
             rect.DOPunchScale(Vector3.one * 0.1f, 0.8f, 2).SetLoops(-1).SetLink(bag.gameObject);
 
@@ -632,7 +635,7 @@ namespace Expeditions {
             panel.raycastTarget = true;
             _intro = panel.rectTransform.Place(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(236, 100));
 
-            Image bag = Icon("Bag", _intro, Art.Backpack, 2);
+            Image bag = Icon("Bag", _intro, Gen.Sprite("backpack_mid"));
             bag.rectTransform.PlaceAt(new Vector2(0, 0.5f), new Vector2(25, 4));
 
             TextMeshProUGUI text = Text("Text", _intro, L(

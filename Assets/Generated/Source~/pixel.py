@@ -26,6 +26,8 @@ RAMPS = {
     'R': ['3f2832', '743f39', 'c8344f', 'e53b44', 'f28648'],  # red
     'O': ['3f2832', '743f39', 'd64a2a', 'fb922b', 'ffc23e'],  # orange
     'Y': ['3c3114', '776127', 'f0c53f', 'fcdf4e', 'fff7f0'],  # gold / yellow
+    'Q': ['743f39', 'd99a35', 'ffe762', 'fff3a0', 'ffffff'],  # the game's smiling coin (UI/ProfileView/coin_5)
+    'F': ['743f39', 'ed711e', 'ed711e', 'ed711e', 'ed711e'],  # ...and its face, one flat orange
     'P': ['45283c', '76428a', 'd77bba', 'e899cf', 'fff7f0'],  # pink petals
     'V': ['1f2041', '45283c', '76428a', '918fcc', 'c2c3ec'],  # violet
     'A': ['3f2832', '9fb3cc', 'e5e5e5', 'fff7f0', 'ffffff'],  # paper / white

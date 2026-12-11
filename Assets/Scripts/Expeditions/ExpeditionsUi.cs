@@ -132,11 +132,15 @@ namespace Expeditions {
         }
 
         /// <summary>A sprite at its native size (1 sprite pixel = 1 canvas unit), times a whole scale.</summary>
-        public static Image Icon(string name, Transform parent, Sprite sprite, int scale = 1) {
+        /// <summary>
+        /// A sprite at its own size. Art is never scaled up, since doubled pixels look coarse next to the rest:
+        /// where a bigger picture is needed, draw a bigger one (see Generated/Source~).
+        /// </summary>
+        public static Image Icon(string name, Transform parent, Sprite sprite) {
             Image image = Image(name, parent, sprite, Color.white);
             image.preserveAspect = false;
             if (sprite != null) {
-                image.rectTransform.sizeDelta = sprite.rect.size * scale;
+                image.rectTransform.sizeDelta = sprite.rect.size;
             }
 
             return image;
@@ -236,15 +240,9 @@ namespace Expeditions {
             return image;
         }
 
-        /// <summary>An icon centered in a box at the largest whole scale that fits (at least 1).</summary>
-        public static Image FitIcon(string name, Transform parent, Sprite sprite, Vector2 box, int maxScale = 4) {
-            int scale = 1;
-            if (sprite != null) {
-                Vector2 size = sprite.rect.size;
-                scale = Mathf.Clamp(Mathf.FloorToInt(Mathf.Min(box.x / size.x, box.y / size.y)), 1, maxScale);
-            }
-
-            Image image = Icon(name, parent, sprite, scale);
+        /// <summary>A sprite at its own size, centered in its parent.</summary>
+        public static Image CenteredIcon(string name, Transform parent, Sprite sprite) {
+            Image image = Icon(name, parent, sprite);
             image.rectTransform.PlaceAt(new Vector2(0.5f, 0.5f), Vector2.zero);
             return image;
         }

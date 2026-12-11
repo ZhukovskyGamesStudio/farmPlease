@@ -368,7 +368,7 @@ namespace Expeditions {
             }
 
             if (type == RewardUtils.COINS_KEY) {
-                return ExpeditionsArt.Instance.Coin;
+                return Gen.Sprite("loot_coin") ?? ExpeditionsArt.Instance.Coin; // the HUD coin is only 5x5
             }
 
             if (Enum.TryParse(type, out Crop crop)) {

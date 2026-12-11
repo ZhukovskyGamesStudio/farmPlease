@@ -75,7 +75,7 @@ namespace Expeditions {
             ((RectTransform)claim.transform).Place(new Vector2(0.5f, 0), new Vector2(62, 9), new Vector2(52, 11));
             claim.gameObject.SetActive(false);
 
-            Image bag = Icon("ClosedBag", _stage, Art.Backpack, 3);
+            Image bag = Icon("ClosedBag", _stage, Gen.Sprite("backpack_big"));
             bag.rectTransform.PlaceAt(new Vector2(0.5f, 0.5f), Vector2.zero);
             Button(bag, () => OpenBag(bag));
             bag.rectTransform.localScale = Vector3.zero;
@@ -131,7 +131,7 @@ namespace Expeditions {
             Transform grid = body.Find("Grid");
             foreach (PackedLoot loot in active.Loot) {
                 Image back = CellImage(loot.X, loot.Y, grid, new Color(0.98f, 0.92f, 0.78f), loot.W, loot.H);
-                Image icon = FitIcon("Icon", back.transform, ExpeditionsUtils.LootIcon(loot.Type), back.rectTransform.sizeDelta, 2);
+                Image icon = CenteredIcon("Icon", back.transform, ExpeditionsUtils.LootIcon(loot.Type));
                 icon.color = Silhouette;
 
                 // A "?" tag in the corner: 5x7, the glyph with a 1 px margin

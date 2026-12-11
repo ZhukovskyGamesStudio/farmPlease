@@ -114,7 +114,7 @@ namespace Onboarding {
             // The bot at 1:1 in its frame, the text to the right, "Next" under the text
             Image frame = Image("Frame", _card, ExpeditionsArt.Instance.Cell, new Color(0.2f, 0.2f, 0.34f), true);
             frame.rectTransform.Place(new Vector2(0, 0.5f), new Vector2(27.5f, 0), new Vector2(51, 40));
-            _portrait = FitIcon("Bot", frame.transform, Gen.Sprite("portrait_bot"), new Vector2(49, 38));
+            _portrait = CenteredIcon("Bot", frame.transform, Gen.Sprite("portrait_bot"));
 
             _text = Text("Text", _card, "", 0, Paper, TextAlignmentOptions.TopLeft);
             _text.rectTransform.Place(new Vector2(0, 1), new Vector2(57 + 76, -15), new Vector2(152, 24));

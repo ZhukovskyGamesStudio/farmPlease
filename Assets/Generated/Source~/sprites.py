@@ -7,6 +7,18 @@ from pixel import draw, scale
 ICONS = {
     # Item icons are 10x10 at most: with the outline they are 12x12, the size of the game's own crop icons.
     # --- expedition materials ---
+    # A coin find: the game's smiling coin at item-icon size (its own sprite is 5x5)
+    'loot_coin': [
+        '..QQQQQQ..',
+        '.QQQQQQQQ.',
+        'QQQFQQFQQQ',
+        'QQQFQQFQQQ',
+        'QQQQQQQQQQ',
+        'QQFQQQQFQQ',
+        'QQQFFFFQQQ',
+        '.QQQFFQQQ.',
+        '..QQQQQQ..',
+    ],
     'mat_stone': [
         '...SSSS...',
         '.SSSSSSSS.',

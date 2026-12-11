@@ -68,7 +68,7 @@ namespace Neighbours {
                 root.DOPunchScale(Vector3.one * 0.15f, 0.2f).SetLink(root.gameObject);
                 onClick();
             });
-            FitIcon("Icon", frame.transform, Gen.Sprite(sprite), new Vector2(12, 12));
+            CenteredIcon("Icon", frame.transform, Gen.Sprite(sprite));
 
             TextMeshProUGUI countText = null;
             if (count != null) {

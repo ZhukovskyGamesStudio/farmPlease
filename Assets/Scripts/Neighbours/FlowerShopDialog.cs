@@ -84,7 +84,7 @@ namespace Neighbours {
             }
         }
 
-        /// <summary>A 3x2 grid of goods on the left (icon at 2x and price), the selected one in detail on the right.</summary>
+        /// <summary>A 3x2 grid of goods on the left (icon at its own size and price), the selected one in detail on the right.</summary>
         private void DrawGoods() {
             List<ShopItem> items = FlowerShop.Items;
             _selected = Mathf.Clamp(_selected, 0, items.Count - 1);
@@ -107,7 +107,7 @@ namespace Neighbours {
                     Redraw();
                 });
 
-                Image icon = Icon("Icon", t, Gen.Sprite(item.Sprite), 2);
+                Image icon = Icon("Icon", t, Gen.Sprite(item.Sprite));
                 icon.rectTransform.PlaceAt(new Vector2(0.5f, 1), new Vector2(0, -14));
 
                 RectTransform price = Rect("Price", t).Place(new Vector2(0.5f, 0), new Vector2(0, 6), new Vector2(tileW, 8));

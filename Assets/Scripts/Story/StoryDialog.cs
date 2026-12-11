@@ -52,7 +52,7 @@ namespace Story {
             Image frame = Image("PortraitFrame", _card, ExpeditionsArt.Instance.Cell, isNote ? CellOpen : new Color(0.2f, 0.2f, 0.34f), true);
             frame.rectTransform.Place(new Vector2(0, 0.5f), new Vector2(33, 0), new Vector2(52, 52));
             frame.raycastTarget = false;
-            Image portrait = FitIcon("Portrait", frame.transform, Gen.Sprite(speaker.Sprite), new Vector2(48, 48));
+            Image portrait = CenteredIcon("Portrait", frame.transform, Gen.Sprite(speaker.Sprite));
             _portrait = portrait.rectTransform;
             _portrait.DOAnchorPosY(1, 0.6f).SetLoops(-1, LoopType.Yoyo).SetEase(Ease.InOutSine).SetLink(portrait.gameObject);
 
