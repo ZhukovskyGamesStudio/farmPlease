@@ -105,29 +105,35 @@ namespace Onboarding {
         }
 
         private void Build() {
+            transform.Snap();
             Image card = Image("Card", transform, ExpeditionsArt.Instance.Cell, Night, true);
             card.raycastTarget = true;
-            _card = card.rectTransform.Place(new Vector2(0.5f, 1), new Vector2(6, -44), new Vector2(150, 30));
+            _card = card.rectTransform.Place(new Vector2(0.5f, 1), new Vector2(14, -50), new Vector2(212, 42));
+            // Between ProfileView (bottom 28) and the farm (top 71), right of the hoe arrow; every step fits in 3 lines
 
+            // The bot at 1:1 in its frame, the text to the right, "Next" under the text
             Image frame = Image("Frame", _card, ExpeditionsArt.Instance.Cell, new Color(0.2f, 0.2f, 0.34f), true);
-            frame.rectTransform.Place(new Vector2(0, 0.5f), new Vector2(15, 0), new Vector2(26, 26));
-            _portrait = Image("Bot", frame.transform, Gen.Sprite("portrait_bot"), Color.white);
-            _portrait.preserveAspect = true;
-            _portrait.rectTransform.Place(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(24, 19));
+            frame.rectTransform.Place(new Vector2(0, 0.5f), new Vector2(27.5f, 0), new Vector2(51, 40));
+            _portrait = FitIcon("Bot", frame.transform, Gen.Sprite("portrait_bot"), new Vector2(49, 38));
 
-            _text = Text("Text", _card, "", 5, Paper, TextAlignmentOptions.TopLeft);
-            _text.rectTransform.Place(new Vector2(0, 1), new Vector2(85, -13), new Vector2(116, 22));
+            _text = Text("Text", _card, "", 0, Paper, TextAlignmentOptions.TopLeft);
+            _text.rectTransform.Place(new Vector2(0, 1), new Vector2(57 + 76, -15), new Vector2(152, 24));
 
-            _counter = Text("Counter", _card, "", 4, Grey, TextAlignmentOptions.TopRight);
-            _counter.rectTransform.Place(new Vector2(1, 1), new Vector2(-12, -3), new Vector2(20, 5));
+            _counter = Label("Counter", _card, "", Grey);
+            _counter.alignment = TextAlignmentOptions.Right;
+            _counter.rectTransform.anchorMin = _counter.rectTransform.anchorMax = new Vector2(0, 0);
+            _counter.rectTransform.pivot = Vector2.zero;
+            _counter.rectTransform.anchoredPosition = new Vector2(57, 3);
 
-            (Button next, _) = TextButton("Next", _card, L("Дальше", "Next"), Green, NextPressed, 5);
+            (Button next, _) = TextButton("Next", _card, L("Дальше", "Next"), Green, NextPressed);
             _next = next;
-            ((RectTransform)next.transform).Place(new Vector2(1, 0), new Vector2(-20, 6), new Vector2(34, 9));
+            ((RectTransform)next.transform).Place(new Vector2(1, 0), new Vector2(-23, 8), new Vector2(40, 11));
 
-            _arrow = Image("Arrow", transform, Gen.Sprite("arrow"), Color.white).rectTransform;
-            _arrow.sizeDelta = new Vector2(13, 9);
+            Sprite arrow = Gen.Sprite("arrow");
+            _arrow = Image("Arrow", transform, arrow, Color.white).rectTransform;
+            _arrow.sizeDelta = arrow != null ? arrow.rect.size : new Vector2(11, 9);
             _arrow.gameObject.SetActive(false);
+            _arrow.Snap();
         }
 
         private void Update() {
@@ -244,16 +250,16 @@ namespace Onboarding {
             DOTween.To(() => _text.maxVisibleCharacters, v => _text.maxVisibleCharacters = v, text.Length, text.Length * 0.015f)
                 .SetLink(_text.gameObject);
             _counter.text = $"{Mathf.Min(Step + 1, STEP_COUNT)}/{STEP_COUNT}";
+            _counter.rectTransform.sizeDelta = new Vector2(TextWidth(_counter, _counter.text), LINE);
             _next.gameObject.SetActive(needsNext);
             if (Step == 8) {
                 ((TMP_Text)_next.GetComponentInChildren<TextMeshProUGUI>()).text = L("Потом", "Later");
             }
 
             _card.DOKill(true);
-            _card.localScale = new Vector3(1, 0.2f, 1);
-            _card.DOScaleY(1, 0.25f).SetEase(Ease.OutBack).SetLink(_card.gameObject);
+            _card.DOAnchorPosY(-40, 0.2f).From().SetEase(Ease.OutQuad).SetSnapping(true).SetLink(_card.gameObject);
             _portrait.rectTransform.DOKill(true);
-            _portrait.rectTransform.DOPunchScale(Vector3.one * 0.2f, 0.4f).SetLink(_portrait.gameObject);
+            _portrait.rectTransform.DOAnchorPosY(2, 0.1f).SetLoops(2, LoopType.Yoyo).SetSnapping(true).SetLink(_portrait.gameObject);
             Gen.Sfx("blip_talk", 0.6f);
             ApplyUi();
             PointAt(target);
@@ -274,7 +280,8 @@ namespace Onboarding {
             _arrow.anchorMin = _arrow.anchorMax = new Vector2(rightSide ? 0 : 1, 0.5f);
             float x = rightSide ? -9 : 9;
             _arrow.anchoredPosition = new Vector2(x, 0);
-            _arrow.DOAnchorPosX(x + (rightSide ? -3 : 3), 0.4f).SetLoops(-1, LoopType.Yoyo).SetEase(Ease.InOutSine).SetLink(_arrow.gameObject);
+            _arrow.DOAnchorPosX(x + (rightSide ? -3 : 3), 0.4f).SetLoops(-1, LoopType.Yoyo).SetEase(Ease.InOutSine).SetSnapping(true)
+                .SetLink(_arrow.gameObject);
         }
 
         /// <summary>One mechanic at a time: shops and the book appear once the basics are done.</summary>
@@ -324,7 +331,8 @@ namespace Onboarding {
             UIHud.Instance.ShopsPanel.ScalesButton.gameObject.SetActive(true);
             UIHud.Instance.CroponomButton.gameObject.SetActive(true);
             UIHud.Instance.QuestsInvisibleButton.gameObject.SetActive(true);
-            _card.DOScaleY(0, 0.2f).SetLink(_card.gameObject).OnComplete(() => Destroy(gameObject));
+            var fade = _card.gameObject.AddComponent<CanvasGroup>();
+            fade.DOFade(0, 0.2f).SetLink(_card.gameObject).OnComplete(() => Destroy(gameObject));
             _instance = null;
         }
 

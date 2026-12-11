@@ -29,6 +29,7 @@ namespace Neighbours {
             go.transform.SetAsFirstSibling();
             ((RectTransform)go.transform).Stretch();
             go.AddComponent<HelpMarkersView>();
+            go.transform.Snap();
         }
 
         private void Start() {
@@ -47,7 +48,7 @@ namespace Neighbours {
             Sprite fertilizer = ToolsTable.ToolByType(ToolBuff.Fertilizer)?.gridIcon;
             foreach (HelpMark mark in NeighbourHelpUtils.AllMarks) {
                 Sprite sprite = mark.Type switch {
-                    NeighbourHelpUtils.TREASURE => ExpeditionsArt.Instance.Gift,
+                    NeighbourHelpUtils.TREASURE => Gen.Sprite("gift_mini"),
                     NeighbourHelpUtils.FERTILIZE => fertilizer,
                     _ => null
                 };
@@ -55,10 +56,10 @@ namespace Neighbours {
                     continue;
                 }
 
-                RectTransform holder = Rect("Mark", transform).Place(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(9, 9));
-                Image icon = Image("Icon", holder, sprite, Color.white);
-                icon.rectTransform.Place(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(9, 9));
-                icon.rectTransform.DOAnchorPosY(2, 0.7f).SetLoops(-1, LoopType.Yoyo).SetEase(Ease.InOutSine).SetLink(icon.gameObject);
+                RectTransform holder = Rect("Mark", transform).Place(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(12, 12));
+                Image icon = Icon("Icon", holder, sprite);
+                icon.rectTransform.PlaceAt(new Vector2(0.5f, 0.5f), Vector2.zero);
+                icon.rectTransform.DOAnchorPosY(2, 0.7f).SetLoops(-1, LoopType.Yoyo).SetEase(Ease.InOutSine).SetSnapping(true).SetLink(icon.gameObject);
                 _icons.Add((mark, holder));
             }
 
@@ -92,7 +93,7 @@ namespace Neighbours {
                 Vector3 world = SmartTilemap.Instance.MainTilemap.GetCellCenterWorld(new Vector3Int(mark.X, mark.Y, 0));
                 Vector3 screen = _camera.WorldToScreenPoint(world);
                 if (RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, screen, uiCamera, out Vector2 local)) {
-                    icon.anchoredPosition = local + new Vector2(0, 6);
+                    icon.anchoredPosition = new Vector2(Mathf.Round(local.x), Mathf.Round(local.y + 6));
                 }
             }
         }

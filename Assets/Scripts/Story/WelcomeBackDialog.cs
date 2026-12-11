@@ -56,19 +56,21 @@ namespace Story {
         private void Build() {
             var root = (RectTransform)transform;
             root.Stretch();
+            root.Snap();
+            root.AboveHud();
             Image dim = Image("Dim", root, null, new Color(0, 0, 0, 0.6f));
             dim.rectTransform.Stretch();
             dim.raycastTarget = true;
 
             Image card = Image("Card", root, ExpeditionsArt.Instance.Cell, Night, true);
             card.raycastTarget = true;
-            RectTransform c = card.rectTransform.Place(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(150, 100));
+            RectTransform c = card.rectTransform.Place(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(200, 112));
 
             TimeSpan away = TimeSpan.FromMilliseconds(_data.AwayMs);
-            TextMeshProUGUI title = Text("Title", c, L("С возвращением!", "Welcome back!"), 8, Accent, big: true);
-            title.rectTransform.Place(new Vector2(0.5f, 1), new Vector2(0, -9), new Vector2(140, 10));
-            TextMeshProUGUI sub = Text("Sub", c, L($"Тебя не было {ExpeditionsUtils.FormatDuration(away)}", $"You were away for {ExpeditionsUtils.FormatDuration(away)}"), 5, Grey);
-            sub.rectTransform.Place(new Vector2(0.5f, 1), new Vector2(0, -19), new Vector2(140, 7));
+            TextMeshProUGUI title = Text("Title", c, L("С возвращением!", "Welcome back!"), 0, Accent, big: true);
+            title.rectTransform.Place(new Vector2(0.5f, 1), new Vector2(0, -9), new Vector2(190, 10));
+            TextMeshProUGUI sub = Text("Sub", c, L($"Тебя не было {ExpeditionsUtils.FormatDuration(away)}", $"You were away for {ExpeditionsUtils.FormatDuration(away)}"), 0, Grey);
+            sub.rectTransform.Place(new Vector2(0.5f, 1), new Vector2(0, -20), new Vector2(190, 8));
 
             var rows = new List<(string sprite, string text)>();
             GameSaveProfile save = SaveLoadManager.CurrentSave;
@@ -94,24 +96,27 @@ namespace Story {
 
             for (int i = 0; i < rows.Count; i++) {
                 Image row = Image("Row", c, ExpeditionsArt.Instance.Cell, new Color(0.16f, 0.16f, 0.28f), true);
-                RectTransform r = row.rectTransform.Place(new Vector2(0.5f, 1), new Vector2(0, -32 - i * 13), new Vector2(136, 12));
-                Image icon = Image("Icon", r, Gen.Sprite(rows[i].sprite), Color.white);
-                icon.preserveAspect = true;
-                icon.rectTransform.Place(new Vector2(0, 0.5f), new Vector2(8, 0), new Vector2(10, 10));
-                TextMeshProUGUI text = Text("Text", r, rows[i].text, 5, Paper, TextAlignmentOptions.Left);
-                text.rectTransform.Place(new Vector2(0, 0.5f), new Vector2(74, 0), new Vector2(118, 10));
-                r.localScale = new Vector3(0, 1, 1);
-                r.DOScaleX(1, 0.25f).SetDelay(0.15f + i * 0.12f).SetEase(Ease.OutBack).SetLink(r.gameObject);
+                float rowY = -33 - i * 15;
+                RectTransform r = row.rectTransform.Place(new Vector2(0.5f, 1), new Vector2(0, rowY), new Vector2(186, 14));
+                Image icon = Icon("Icon", r, Gen.Sprite(rows[i].sprite));
+                icon.rectTransform.PlaceAt(new Vector2(0, 0.5f), new Vector2(9, 0));
+                TextMeshProUGUI text = Text("Text", r, rows[i].text, 0, Paper, TextAlignmentOptions.Left);
+                text.textWrappingMode = TextWrappingModes.NoWrap;
+                text.rectTransform.Place(new Vector2(0, 0.5f), new Vector2(18 + 82, 0), new Vector2(164, 8));
+                // Rows slide in from the left in whole pixels and fade in
+                var group = r.gameObject.AddComponent<CanvasGroup>();
+                group.alpha = 0;
+                group.DOFade(1, 0.2f).SetDelay(0.15f + i * 0.12f).SetLink(r.gameObject);
+                r.DOAnchorPosX(-10, 0.25f).From().SetDelay(0.15f + i * 0.12f).SetEase(Ease.OutQuad).SetSnapping(true).SetLink(r.gameObject);
             }
 
             (Button play, _) = TextButton("Play", c, L("На ферму!", "To the farm!"), Green, () => {
                 Gen.Sfx("tick");
                 CloseByButton();
-            }, 6);
-            ((RectTransform)play.transform).Place(new Vector2(0.5f, 0), new Vector2(0, 9), new Vector2(60, 12));
+            });
+            ((RectTransform)play.transform).Place(new Vector2(0.5f, 0), new Vector2(0, 10), new Vector2(60, 11));
 
-            c.localScale = Vector3.one * 0.5f;
-            c.DOScale(1, 0.3f).SetEase(Ease.OutBack).SetLink(c.gameObject);
+            c.DOAnchorPosY(-12, 0.25f).From().SetEase(Ease.OutQuad).SetSnapping(true).SetLink(c.gameObject);
             Gen.Sfx("chime", 0.7f);
         }
 

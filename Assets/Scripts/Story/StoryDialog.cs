@@ -41,37 +41,36 @@ namespace Story {
             dim.rectTransform.Stretch();
             Button(dim, Next);
 
+            root.Snap();
+            root.AboveHud();
             Color cardColor = isNote ? new Color(0.95f, 0.9f, 0.78f) : Night;
             Image card = Image("Card", root, ExpeditionsArt.Instance.Cell, cardColor, true);
-            _card = card.rectTransform.Place(new Vector2(0.5f, 0), new Vector2(0, 30), new Vector2(200, 50));
+            _card = card.rectTransform.Place(new Vector2(0.5f, 0), new Vector2(0, 37), new Vector2(244, 66));
             Button(card, Next);
 
+            // Portrait at the largest whole scale that fits a 48 px frame
             Image frame = Image("PortraitFrame", _card, ExpeditionsArt.Instance.Cell, isNote ? CellOpen : new Color(0.2f, 0.2f, 0.34f), true);
-            frame.rectTransform.Place(new Vector2(0, 0.5f), new Vector2(23, 4), new Vector2(38, 38));
+            frame.rectTransform.Place(new Vector2(0, 0.5f), new Vector2(33, 0), new Vector2(52, 52));
             frame.raycastTarget = false;
-            Image portrait = Image("Portrait", frame.transform, Gen.Sprite(speaker.Sprite), Color.white);
-            portrait.preserveAspect = true;
-            portrait.raycastTarget = false;
-            Sprite sprite = portrait.sprite;
-            Vector2 size = sprite != null ? new Vector2(sprite.rect.width, sprite.rect.height) : new Vector2(22, 22);
-            float longest = Mathf.Max(size.x, size.y);
-            float k = longest > 34 ? 34f / longest : Mathf.Max(1, Mathf.Floor(32f / longest));
-            _portrait = portrait.rectTransform.Place(new Vector2(0.5f, 0.5f), Vector2.zero, size * k);
-            _portrait.DOAnchorPosY(1.5f, 0.6f).SetLoops(-1, LoopType.Yoyo).SetEase(Ease.InOutSine).SetLink(portrait.gameObject);
+            Image portrait = FitIcon("Portrait", frame.transform, Gen.Sprite(speaker.Sprite), new Vector2(48, 48));
+            _portrait = portrait.rectTransform;
+            _portrait.DOAnchorPosY(1, 0.6f).SetLoops(-1, LoopType.Yoyo).SetEase(Ease.InOutSine).SetSnapping(true).SetLink(portrait.gameObject);
 
-            TextMeshProUGUI name = Text("Name", _card, ExpeditionsUtils.L(speaker.NameRu, speaker.NameEn), 6,
+            TextMeshProUGUI name = Text("Name", _card, ExpeditionsUtils.L(speaker.NameRu, speaker.NameEn), 0,
                 isNote ? LeatherDark : Accent, TextAlignmentOptions.TopLeft, big: true);
-            name.rectTransform.Place(new Vector2(0, 1), new Vector2(121, -7), new Vector2(146, 8));
+            name.rectTransform.Place(new Vector2(0, 1), new Vector2(64 + 88, -8), new Vector2(176, 10));
 
-            _text = Text("Text", _card, "", 5, isNote ? Ink : Paper, TextAlignmentOptions.TopLeft);
-            _text.rectTransform.Place(new Vector2(0, 1), new Vector2(121, -27), new Vector2(146, 32));
+            _text = Text("Text", _card, "", 0, isNote ? Ink : Paper, TextAlignmentOptions.TopLeft);
+            _text.rectTransform.Place(new Vector2(0, 1), new Vector2(64 + 88, -38), new Vector2(176, 48));
 
-            _more = Text("More", _card, ">", 5, isNote ? LeatherDark : Accent);
-            _more.rectTransform.Place(new Vector2(1, 0), new Vector2(-6, 5), new Vector2(8, 6));
-            _more.rectTransform.DOAnchorPosY(3, 0.4f).SetLoops(-1, LoopType.Yoyo).SetLink(_more.gameObject);
+            _more = Label("More", _card, ">", isNote ? LeatherDark : Accent);
+            _more.rectTransform.anchorMin = _more.rectTransform.anchorMax = new Vector2(1, 0);
+            _more.rectTransform.pivot = new Vector2(1, 0);
+            _more.rectTransform.anchoredPosition = new Vector2(-5, 2);
+            _more.rectTransform.DOAnchorPosY(4, 0.4f).SetLoops(-1, LoopType.Yoyo).SetSnapping(true).SetLink(_more.gameObject);
 
             _card.anchoredPosition = new Vector2(0, -60);
-            _card.DOAnchorPosY(30, 0.35f).SetEase(Ease.OutBack).SetLink(_card.gameObject);
+            _card.DOAnchorPosY(37, 0.35f).SetEase(Ease.OutBack).SetSnapping(true).SetLink(_card.gameObject);
             Gen.Sfx(isNote ? "zip" : "blip_talk");
             Next();
         }
@@ -101,9 +100,11 @@ namespace Story {
                     if (v - lastBlip >= 6) {
                         lastBlip = v;
                         Gen.Sfx("tick", 0.35f);
+                        // The speaker hops a pixel with the blip, as if talking
                         var frameRect = (RectTransform)_portrait.parent;
                         frameRect.DOKill(true);
-                        frameRect.DOPunchScale(new Vector3(0.06f, -0.06f), 0.12f, 1).SetLink(frameRect.gameObject);
+                        frameRect.DOAnchorPosY(frameRect.anchoredPosition.y + 1, 0.06f).SetLoops(2, LoopType.Yoyo).SetSnapping(true)
+                            .SetLink(frameRect.gameObject);
                     }
                 }, total, total * 0.025f)
                 .SetEase(Ease.Linear)

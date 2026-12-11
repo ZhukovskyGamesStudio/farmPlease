@@ -62,7 +62,10 @@ namespace Admin {
             ((RectTransform)go.transform).Stretch();
             var canvas = go.AddComponent<Canvas>();
             canvas.overrideSorting = true;
-            canvas.sortingOrder = 500;
+            // Above every HUD canvas, whatever sorting layer it uses (the profile view sits on a higher layer).
+            SortingLayer[] layers = SortingLayer.layers;
+            canvas.sortingLayerID = layers[layers.Length - 1].id;
+            canvas.sortingOrder = 32000;
             go.AddComponent<GraphicRaycaster>();
             _instance = go.AddComponent<AdminPanel>();
             _instance.Build();
@@ -82,8 +85,8 @@ namespace Admin {
             _instance._panel.gameObject.SetActive(show);
             _instance.transform.SetAsLastSibling();
             if (show) {
-                _instance._panel.anchoredPosition = new Vector2(-80, 0);
-                _instance._panel.DOAnchorPosX(48, 0.2f).SetEase(Ease.OutQuad).SetLink(_instance.gameObject);
+                _instance._panel.anchoredPosition = new Vector2(-PANEL_W / 2f, 0);
+                _instance._panel.DOAnchorPosX(PANEL_W / 2f, 0.2f).SetEase(Ease.OutQuad).SetSnapping(true).SetLink(_instance.gameObject);
                 _instance.Redraw();
             }
         }
@@ -99,15 +102,18 @@ namespace Admin {
             }
         }
 
+        private const int PANEL_W = 132, ROW = 11, BUTTON_H = 10;
+
         private void Build() {
+            transform.Snap();
             Image back = Image("Panel", transform, ExpeditionsArt.Instance.Cell, new Color(0.06f, 0.06f, 0.12f, 0.96f), true);
             back.raycastTarget = true;
-            _panel = back.rectTransform.Place(new Vector2(0, 0.5f), new Vector2(48, 0), new Vector2(92, 140));
+            _panel = back.rectTransform.Place(new Vector2(0, 0.5f), new Vector2(PANEL_W / 2f, 0), new Vector2(PANEL_W, 144));
 
-            TextMeshProUGUI title = Text("Title", _panel, "ADMIN", 6, Red, big: true);
-            title.rectTransform.Place(new Vector2(0.5f, 1), new Vector2(-8, -6), new Vector2(60, 8));
-            (Button close, _) = TextButton("Close", _panel, "x", Grey, Toggle, 5);
-            ((RectTransform)close.transform).Place(new Vector2(1, 1), new Vector2(-6, -6), new Vector2(9, 8));
+            TextMeshProUGUI title = Text("Title", _panel, "ADMIN", 0, Red, TextAlignmentOptions.Left, true);
+            title.rectTransform.Place(new Vector2(0, 1), new Vector2(4 + 30, -7), new Vector2(60, 10));
+            (Button close, _) = TextButton("Close", _panel, "x", Grey, Toggle);
+            ((RectTransform)close.transform).Place(new Vector2(1, 1), new Vector2(-8, -7), new Vector2(12, BUTTON_H));
 
             string[] tabs = { "farm", "time", "trips", "help", "story", "tut", "saves", "log" };
             string[] labels = { "Ферма", "Время", "Походы", "Соседи", "Сюжет", "Обуч.", "Сейвы", "Лог" };
@@ -116,16 +122,24 @@ namespace Admin {
                 (Button b, _) = TextButton("Tab_" + tab, _panel, labels[i], Grey, () => {
                     _tab = tab;
                     Redraw();
-                }, 4);
-                ((RectTransform)b.transform).Place(new Vector2(0, 1), new Vector2(13 + (i % 4) * 22, -17 - (i / 4) * 9), new Vector2(21, 8));
+                });
+                RectTransform r = (RectTransform)b.transform;
+                r.anchorMin = r.anchorMax = new Vector2(0, 1);
+                r.pivot = new Vector2(0, 1);
+                r.anchoredPosition = new Vector2(2 + (i % 4) * 32, -14 - (i / 4) * ROW);
+                r.sizeDelta = new Vector2(31, BUTTON_H);
             }
 
-            _status = Text("Status", _panel, "", 4, Accent, TextAlignmentOptions.TopLeft);
-            _status.rectTransform.Place(new Vector2(0.5f, 0), new Vector2(0, 13), new Vector2(86, 22));
+            _status = Text("Status", _panel, "", 0, Accent, TextAlignmentOptions.TopLeft);
+            _status.textWrappingMode = TextWrappingModes.NoWrap;
+            _status.overflowMode = TextOverflowModes.Overflow;
+            _status.rectTransform.Place(new Vector2(0.5f, 0), new Vector2(0, 15), new Vector2(PANEL_W - 4, 26));
 
-            _content = Rect("Content", _panel).Place(new Vector2(0.5f, 1), new Vector2(0, -34), new Vector2(88, 80));
+            _content = Rect("Content", _panel);
+            _content.anchorMin = _content.anchorMax = new Vector2(0.5f, 1);
             _content.pivot = new Vector2(0.5f, 1);
-            _content.anchoredPosition = new Vector2(0, -34);
+            _content.anchoredPosition = new Vector2(0, -38);
+            _content.sizeDelta = new Vector2(PANEL_W - 4, 80);
         }
 
         private void Redraw() {
@@ -159,9 +173,10 @@ namespace Admin {
             }
 
             int line = _row / 2;
-            float width = half ? 42 : 86;
-            float x = half ? (_row % 2 == 0 ? -22 : 22) : 0;
-            float y = -line * 9 - 4;
+            const int full = PANEL_W - 4, halfWidth = (PANEL_W - 4 - 2) / 2;
+            int width = half ? halfWidth : full;
+            float x = half ? (_row % 2 == 0 ? -(halfWidth + 2) / 2f : (halfWidth + 2) / 2f) : 0;
+            float y = -line * ROW - BUTTON_H / 2f;
             (Button b, TextMeshProUGUI text) = TextButton("Btn_" + label, _content, label, new Color(0.3f, 0.32f, 0.45f), () => {
                 try {
                     action();
@@ -172,9 +187,11 @@ namespace Admin {
                 }
 
                 UpdateStatus();
-            }, 4);
-            ((RectTransform)b.transform).Place(new Vector2(0.5f, 1), new Vector2(x, y), new Vector2(width, 8));
+            });
+            ((RectTransform)b.transform).Place(new Vector2(0.5f, 1), new Vector2(x, y), new Vector2(width, BUTTON_H));
             text.color = Paper;
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            text.overflowMode = TextOverflowModes.Truncate;
             _row += half ? 1 : 2;
         }
 
@@ -366,7 +383,7 @@ namespace Admin {
 
         private void DrawLog() {
             List<string> log = SaveLoadManager.CurrentSave.PlaytestLog ?? new List<string>();
-            string text = string.Join("\n", log.Skip(Math.Max(0, log.Count - 10)).Select(l => {
+            string text = string.Join("\n", log.Skip(Math.Max(0, log.Count - 9)).Select(l => {
                 string[] parts = l.Split('|');
                 if (parts.Length < 2 || !long.TryParse(parts[0], out long unix)) {
                     return l;
@@ -375,8 +392,10 @@ namespace Admin {
                 string time = DateTimeOffset.FromUnixTimeSeconds(unix).ToLocalTime().ToString("HH:mm");
                 return time + " " + string.Join(" ", parts.Skip(1));
             }));
-            TextMeshProUGUI t = Text("Log", _content, text, 4, Paper, TextAlignmentOptions.TopLeft);
-            t.rectTransform.Place(new Vector2(0.5f, 1), new Vector2(0, -4), new Vector2(86, 76));
+            TextMeshProUGUI t = Text("Log", _content, text, 0, Paper, TextAlignmentOptions.TopLeft);
+            t.textWrappingMode = TextWrappingModes.NoWrap;
+            t.overflowMode = TextOverflowModes.Truncate;
+            t.rectTransform.Place(new Vector2(0.5f, 1), new Vector2(0, -36), new Vector2(PANEL_W - 4, 72));
         }
 
         #endregion
@@ -390,8 +409,8 @@ namespace Admin {
             TimeSpan offset = TimeSpan.FromMilliseconds(Clock.DebugOffsetMs);
             string trip = ExpeditionsUtils.IsAway ? ExpeditionsUtils.FormatTimer(ExpeditionsUtils.TimeLeft) : ExpeditionsUtils.IsBack ? "вернулся" : "дома";
             _status.text = $"ур.{ExpeditionsUtils.ShownLevel(save.CurrentLevel)} xp{save.Xp} · {save.Coins}м · день {save.TotalDays}\n" +
-                           $"энергия {save.Energy} · часы {save.ClockEnergy}/7 · сдвиг {(int)offset.TotalHours}ч{offset.Minutes:00}\n" +
-                           $"бот: {trip} · походов {ExpeditionsUtils.Save.TripsCompleted} · цветы {FlowerShop.Flowers}";
+                           $"эн. {save.Energy} · часы {save.ClockEnergy}/7 · +{(int)offset.TotalHours}:{offset.Minutes:00}\n" +
+                           $"бот: {trip} · {ExpeditionsUtils.Save.TripsCompleted} пох. · цв. {FlowerShop.Flowers}";
         }
 
         private static List<Crop> UnlockedCrops() =>

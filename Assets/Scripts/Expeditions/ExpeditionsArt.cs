@@ -8,8 +8,11 @@ namespace Expeditions {
     public class ExpeditionsArt : ScriptableObject {
         public TMP_FontAsset Font;
         public TMP_FontAsset FontBig;
-        public Sprite Planet;
+
         public Sprite BiomeRocks, BiomeForest, BiomeOcean;
+
+        /// <summary>The planet from the planet dialog, two idle frames per biome: dunes (the farm), swamps, oceans, rocks.</summary>
+        public Sprite Dunes1, Dunes2, Swamps1, Swamps2, Oceans1, Oceans2, Rocks1, Rocks2;
         public Sprite Panel;
         public Sprite Cell;
         public Sprite Backpack;

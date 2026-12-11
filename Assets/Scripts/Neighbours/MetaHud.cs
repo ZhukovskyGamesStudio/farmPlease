@@ -46,6 +46,7 @@ namespace Neighbours {
 
         private void Build() {
             _row = ((RectTransform)transform).Place(new Vector2(0.5f, 1), new Vector2(0, -11), new Vector2(120, 16));
+            transform.Snap();
             Add("journal", "note", () => Story.StoryManager.Seen.Count > 0,
                 () => DialogsManager.Instance.ShowDialog(typeof(Story.StoryJournalDialog)), null, null);
             Add("flowers", "friend_flower", () => FlowerShop.IsOpen,
@@ -58,28 +59,27 @@ namespace Neighbours {
 
         private void Add(string id, string sprite, Func<bool> visible, Action onClick, Func<string> count, Func<bool> attention) {
             RectTransform root = Rect(id, _row);
-            root.sizeDelta = new Vector2(15, 15);
+            root.sizeDelta = new Vector2(16, 16);
             Image frame = Image("Frame", root, ExpeditionsArt.Instance.Cell, new Color(0.10f, 0.10f, 0.20f, 0.9f), true);
             frame.rectTransform.Stretch();
             Button(frame, () => {
                 Gen.Sfx("tick");
-                root.DOKill(true);
-                root.DOPunchScale(Vector3.one * 0.15f, 0.2f).SetLink(root.gameObject);
+                frame.rectTransform.DOKill(true);
+                frame.rectTransform.DOAnchorPosY(-1, 0.08f).SetLoops(2, LoopType.Yoyo).SetSnapping(true).SetLink(root.gameObject);
                 onClick();
             });
-            Image icon = Image("Icon", frame.transform, Gen.Sprite(sprite), Color.white);
-            icon.preserveAspect = true;
-            icon.rectTransform.Place(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(12, 12));
+            FitIcon("Icon", frame.transform, Gen.Sprite(sprite), new Vector2(12, 12));
 
             TextMeshProUGUI countText = null;
             if (count != null) {
-                countText = Text("Count", root, "", 5, Paper);
-                countText.rectTransform.Place(new Vector2(0.5f, 0), new Vector2(0, -3), new Vector2(20, 6));
+                countText = Text("Count", root, "", 0, Paper);
+                countText.textWrappingMode = TextWrappingModes.NoWrap;
+                countText.rectTransform.Place(new Vector2(0.5f, 0), new Vector2(0, -5), new Vector2(24, 8));
             }
 
             Image dot = Image("Dot", root, ExpeditionsArt.Instance.Cell, Red, true);
             dot.rectTransform.Place(new Vector2(1, 1), new Vector2(-1, -1), new Vector2(5, 5));
-            dot.rectTransform.DOScale(1.3f, 0.5f).SetLoops(-1, LoopType.Yoyo).SetLink(dot.gameObject);
+            dot.DOFade(0.35f, 0.5f).SetLoops(-1, LoopType.Yoyo).SetLink(dot.gameObject);
 
             _entries.Add(new Entry {
                 Id = id, Root = root, Count = countText, Dot = dot.gameObject, Visible = visible, CountText = count, Attention = attention
@@ -100,8 +100,8 @@ namespace Neighbours {
             foreach (Entry entry in _entries) {
                 bool show = SaveLoadManager.CurrentSave != null && entry.Visible();
                 if (show && !entry.Root.gameObject.activeSelf) {
-                    entry.Root.localScale = Vector3.zero;
-                    entry.Root.DOScale(1, 0.4f).SetEase(Ease.OutBack).SetLink(entry.Root.gameObject);
+                    var frame = (RectTransform)entry.Root.Find("Frame");
+                    frame.DOAnchorPosY(8, 0.35f).From().SetEase(Ease.OutBounce).SetSnapping(true).SetLink(entry.Root.gameObject);
                 }
 
                 entry.Root.gameObject.SetActive(show);
@@ -110,7 +110,7 @@ namespace Neighbours {
                 }
             }
 
-            float x = -(visible - 1) * 9f;
+            float x = -(visible - 1) * 9.5f;
             foreach (Entry entry in _entries) {
                 if (!entry.Root.gameObject.activeSelf) {
                     continue;
@@ -118,7 +118,7 @@ namespace Neighbours {
 
                 entry.Root.anchorMin = entry.Root.anchorMax = new Vector2(0.5f, 0.5f);
                 entry.Root.anchoredPosition = new Vector2(x, 0);
-                x += 18;
+                x += 19;
                 if (entry.Count != null) {
                     entry.Count.text = entry.CountText();
                 }

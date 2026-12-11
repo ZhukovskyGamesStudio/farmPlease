@@ -57,23 +57,28 @@ namespace Neighbours {
         private bool AlreadyHelping => _actionsLeft < ACTIONS_PER_FARM;
 
         private void Build() {
-            var rect = ((RectTransform)transform).Place(new Vector2(0.5f, 0), new Vector2(0, 21), new Vector2(156, 34));
+            var rect = ((RectTransform)transform).Place(new Vector2(0.5f, 0), new Vector2(0, 24), new Vector2(200, 44));
+            transform.Snap();
             Image back = Image("Back", rect, ExpeditionsArt.Instance.Cell, new Color(0.08f, 0.08f, 0.16f, 0.92f), true);
             back.rectTransform.Stretch();
             back.raycastTarget = true;
 
-            _status = Text("Status", rect, "", 5, Accent);
-            _status.rectTransform.Place(new Vector2(0.5f, 1), new Vector2(0, -5), new Vector2(150, 7));
+            _status = Text("Status", rect, "", 0, Accent);
+            _status.rectTransform.Place(new Vector2(0.5f, 1), new Vector2(0, -7), new Vector2(192, 8));
 
-            for (int i = 0; i < NeighbourHelpUtils.Actions.Length; i++) {
+            const int width = 44, gap = 2;
+            int count = NeighbourHelpUtils.Actions.Length;
+            float left = -(count * width + (count - 1) * gap) / 2f;
+            for (int i = 0; i < count; i++) {
                 string action = NeighbourHelpUtils.Actions[i];
-                (Button button, _) = TextButton("Action_" + action, rect, NeighbourHelpUtils.ActionName(action), Grey, () => Select(action), 5);
-                ((RectTransform)button.transform).Place(new Vector2(0.5f, 0.5f), new Vector2(-57 + i * 38, 1), new Vector2(36, 10));
+                (Button button, _) = TextButton("Action_" + action, rect, NeighbourHelpUtils.ActionName(action), Grey, () => Select(action));
+                ((RectTransform)button.transform).Place(new Vector2(0.5f, 1), new Vector2(left + width / 2f + i * (width + gap), -18),
+                    new Vector2(width, 11));
                 _buttons[action] = button;
             }
 
-            _hint = Text("Hint", rect, "", 5, Paper);
-            _hint.rectTransform.Place(new Vector2(0.5f, 0), new Vector2(0, 6), new Vector2(150, 7));
+            _hint = Text("Hint", rect, "", 0, Paper, TextAlignmentOptions.Top);
+            _hint.rectTransform.Place(new Vector2(0.5f, 0), new Vector2(0, 11), new Vector2(192, 16));
         }
 
         private void SetFarm(GameSaveProfile farm) {
@@ -221,8 +226,9 @@ namespace Neighbours {
         }
 
         private void Shake() {
-            transform.DOKill(true);
-            transform.DOShakePosition(0.3f, new Vector3(3, 0, 0), 20).SetLink(gameObject);
+            var rect = (RectTransform)transform;
+            rect.DOKill(true);
+            rect.DOShakeAnchorPos(0.3f, new Vector2(3, 0), 20).SetSnapping(true).SetLink(gameObject);
         }
 
         private void OnDestroy() {

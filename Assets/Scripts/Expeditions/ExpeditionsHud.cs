@@ -49,24 +49,34 @@ namespace Expeditions {
             HudButtonPlacement placement = ExpeditionsConfig.Instance.HudButton;
             var anchor = new Vector2(placement.AnchorX, placement.AnchorY);
             _button = ((RectTransform)transform).Place(anchor, new Vector2(placement.X, placement.Y), new Vector2(17, 17));
+            transform.Snap();
 
             Image frame = Image("Frame", _button, ExpeditionsArt.Instance.Cell, new Color(0.10f, 0.10f, 0.20f, 0.9f), true);
             frame.rectTransform.Stretch();
             Button(frame, OnClick);
 
-            Image planet = Image("Planet", frame.transform, ExpeditionsArt.Instance.Planet, Color.white);
-            planet.rectTransform.Place(new Vector2(0.5f, 0.5f), new Vector2(0, 1), new Vector2(13, 13));
+            Image planet = Icon("Planet", frame.transform, Gen.Sprite("planet_icon"));
+            planet.rectTransform.PlaceAt(new Vector2(0.5f, 0.5f), Vector2.zero);
 
-            Image rocket = Image("Rocket", frame.transform, ExpeditionsArt.Instance.Rocket, Color.white);
-            rocket.rectTransform.Place(new Vector2(0.5f, 0.5f), new Vector2(5, 6), new Vector2(12, 6));
+            _label = Text("Label", _button, "", 0, Paper);
+            _label.textWrappingMode = TextWrappingModes.NoWrap;
+            // Right-aligned under the button: it sits by the screen's right edge, a centered "Explore" would run off it
+            _label.alignment = TextAlignmentOptions.Right;
+            _label.rectTransform.anchorMin = _label.rectTransform.anchorMax = new Vector2(1, 0);
+            _label.rectTransform.pivot = new Vector2(1, 1);
+            _label.rectTransform.anchoredPosition = new Vector2(0, -1);
+            _label.rectTransform.sizeDelta = new Vector2(40, 8);
 
-            _label = Text("Label", _button, "", 5, Paper);
-            _label.rectTransform.Place(new Vector2(0.5f, 0), new Vector2(0, -3), new Vector2(40, 6));
-
-            Image badge = Image("Badge", _button, ExpeditionsArt.Instance.Cell, Accent, true);
-            badge.rectTransform.Place(new Vector2(1, 1), new Vector2(-1, -1), new Vector2(7, 7));
-            TextMeshProUGUI mark = Text("Mark", badge.transform, "!", 6, Ink, big: true);
-            mark.rectTransform.Stretch();
+            // "!" in a 5x7 tag on the corner
+            Image badge = Image("Badge", _button, null, Accent);
+            badge.rectTransform.anchorMin = badge.rectTransform.anchorMax = new Vector2(1, 1);
+            badge.rectTransform.pivot = new Vector2(1, 1);
+            badge.rectTransform.anchoredPosition = new Vector2(1, 1);
+            badge.rectTransform.sizeDelta = new Vector2(5, 7);
+            TextMeshProUGUI mark = Label("Mark", badge.transform, "!", Ink);
+            mark.rectTransform.anchorMin = mark.rectTransform.anchorMax = new Vector2(0.5f, 0);
+            mark.rectTransform.pivot = new Vector2(0.5f, 0);
+            mark.rectTransform.anchoredPosition = Vector2.zero;
             _badge = badge.gameObject;
         }
 
@@ -119,12 +129,18 @@ namespace Expeditions {
         }
 
         private void SetPulse(bool on) {
+            // A hop of whole pixels rather than a scale pulse, so the button stays on the pixel grid
+            RectTransform frame = (RectTransform)_button.Find("Frame");
             if (on && _pulse == null) {
-                _pulse = _button.DOScale(1.08f, 0.5f).SetLoops(-1, LoopType.Yoyo).SetEase(Ease.InOutSine).SetLink(gameObject);
+                _pulse = DOTween.Sequence()
+                    .Append(frame.DOAnchorPosY(2, 0.18f).SetEase(Ease.OutQuad).SetSnapping(true))
+                    .Append(frame.DOAnchorPosY(0, 0.18f).SetEase(Ease.InQuad).SetSnapping(true))
+                    .AppendInterval(1.2f)
+                    .SetLoops(-1).SetLink(gameObject);
             } else if (!on && _pulse != null) {
                 _pulse.Kill();
                 _pulse = null;
-                _button.localScale = Vector3.one;
+                frame.anchoredPosition = Vector2.zero;
             }
         }
 

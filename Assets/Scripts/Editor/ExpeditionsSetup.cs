@@ -35,10 +35,18 @@ public static class ExpeditionsSetup {
 
         art.Font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Graphics/Fonts/NewFinalIHopeFonts/ZhukovskyPixelFont_5x3.asset");
         art.FontBig = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Graphics/Fonts/NewFinalIHopeFonts/ZhukovskyPixelFont_7x4.asset");
-        art.Planet = Sprite("Assets/Graphics/Sprites/PlanetDialog/planetHole.png");
         art.BiomeRocks = Sprite("Assets/Graphics/Sprites/PlanetDialog/new/Biom_4.1.png");
         art.BiomeForest = Sprite("Assets/Graphics/Sprites/PlanetDialog/new/Biom_2.1.png");
         art.BiomeOcean = Sprite("Assets/Graphics/Sprites/PlanetDialog/new/Biom_3.1.png");
+        const string planet = "Assets/Graphics/Sprites/PlanetDialog/new/Biom_";
+        art.Dunes1 = Sprite(planet + "1.1.png");
+        art.Dunes2 = Sprite(planet + "1.2.png");
+        art.Swamps1 = Sprite(planet + "2.1.png");
+        art.Swamps2 = Sprite(planet + "2.2.png");
+        art.Oceans1 = Sprite(planet + "3.1.png");
+        art.Oceans2 = Sprite(planet + "3.2.png");
+        art.Rocks1 = Sprite(planet + "4.1.png");
+        art.Rocks2 = Sprite(planet + "4.2.png");
         art.Panel = Sprite("Assets/Graphics/Sprites/UI/back_2_grayscale.png");
         art.Cell = Sprite("Assets/Graphics/Sprites/UI/back_2_grayscale.png");
         art.Backpack = Sprite("Assets/Graphics/Sprites/UI/Backpack/Icon_Backpack.png");

@@ -1,4 +1,7 @@
 using System;
+using DG.Tweening;
+using DG.Tweening.Core;
+using DG.Tweening.Plugins.Options;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -61,12 +64,28 @@ namespace Expeditions {
             return image;
         }
 
+        /// <summary>Native sizes of the pixel fonts: any other size breaks their pixels.</summary>
+        public const float FONT_SIZE = 8, FONT_BIG_SIZE = 9;
+
+        /// <summary>Line height of the small font in canvas units.</summary>
+        public const int LINE = 8;
+
+        /// <summary>
+        /// Pixel text. The 5x3 font is drawn at 8 only, the 7x4 font (big) at 9 only; the size argument is kept
+        /// for old call sites and ignored.
+        /// </summary>
         public static TextMeshProUGUI Text(string name, Transform parent, string text, float size, Color color,
             TextAlignmentOptions alignment = TextAlignmentOptions.Center, bool big = false) {
             RectTransform rect = Rect(name, parent);
             var tmp = rect.gameObject.AddComponent<TextMeshProUGUI>();
             tmp.font = big && Art.FontBig != null ? Art.FontBig : Art.Font;
-            tmp.fontSize = size;
+            tmp.fontSize = big ? FONT_BIG_SIZE : FONT_SIZE;
+            tmp.enableAutoSizing = false;
+            tmp.characterSpacing = 0;
+            tmp.wordSpacing = 0;
+            tmp.lineSpacing = 0;
+            tmp.margin = Vector4.zero;
+            tmp.extraPadding = false;
             tmp.color = color;
             tmp.alignment = alignment;
             tmp.text = text;
@@ -75,6 +94,75 @@ namespace Expeditions {
             tmp.overflowMode = TextOverflowModes.Overflow;
             return tmp;
         }
+
+        /// <summary>Width of a one-line text in canvas units (the fonts have whole-pixel advances).</summary>
+        /// Summed from the font's glyph advances, so it works before TMP has laid anything out (e.g. in an inactive dialog).
+        public static int TextWidth(TMP_Text text, string value) => TextWidth(text.font, text.fontSize, value);
+
+        /// <summary>Width of a one-line text in one of the pixel fonts at its native size.</summary>
+        public static int TextWidth(string value, bool big = false) =>
+            TextWidth(big && Art.FontBig != null ? Art.FontBig : Art.Font, big ? FONT_BIG_SIZE : FONT_SIZE, value);
+
+        private static int TextWidth(TMP_FontAsset font, float fontSize, string value) {
+            if (string.IsNullOrEmpty(value) || font == null) {
+                return 0;
+            }
+
+            float scale = fontSize / font.faceInfo.pointSize * font.faceInfo.scale;
+            float width = 0;
+            bool inTag = false;
+            foreach (char c in value) {
+                if (c == '<') {
+                    inTag = true;
+                } else if (c == '>' && inTag) {
+                    inTag = false;
+                } else if (!inTag && c != '\n') {
+                    width += font.characterLookupTable.TryGetValue(c, out TMP_Character character)
+                        ? character.glyph.metrics.horizontalAdvance * scale
+                        : 4;
+                }
+            }
+
+            return Mathf.CeilToInt(width);
+        }
+
+        /// <summary>A one-line text sized to its content: no wrapping, width = text width.</summary>
+        public static TextMeshProUGUI Label(string name, Transform parent, string text, Color color, bool big = false) {
+            TextMeshProUGUI tmp = Text(name, parent, text, 0, color, TextAlignmentOptions.Left, big);
+            tmp.textWrappingMode = TextWrappingModes.NoWrap;
+            tmp.rectTransform.sizeDelta = new Vector2(TextWidth(tmp, text), big ? 10 : LINE);
+            return tmp;
+        }
+
+        /// <summary>A sprite at its native size (1 sprite pixel = 1 canvas unit), times a whole scale.</summary>
+        public static Image Icon(string name, Transform parent, Sprite sprite, int scale = 1) {
+            Image image = Image(name, parent, sprite, Color.white);
+            image.preserveAspect = false;
+            if (sprite != null) {
+                image.rectTransform.sizeDelta = sprite.rect.size * scale;
+            }
+
+            return image;
+        }
+
+        /// <summary>Places a native-size icon: keeps its own size.</summary>
+        public static RectTransform PlaceAt(this RectTransform rect, Vector2 anchor, Vector2 position) {
+            rect.anchorMin = rect.anchorMax = anchor;
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = position;
+            return rect;
+        }
+
+        /// <summary>Keeps everything under the root on whole canvas pixels (see PixelSnap).</summary>
+        /// <summary>Draws this dialog above the farm HUD (see <see cref="Expeditions.AboveHud"/>).</summary>
+        public static void AboveHud(this Transform root) {
+            if (root.GetComponent<AboveHud>() == null) {
+                root.gameObject.AddComponent<AboveHud>();
+            }
+        }
+
+        public static PixelSnap Snap(this Transform root) =>
+            root.GetComponent<PixelSnap>() ?? root.gameObject.AddComponent<PixelSnap>();
 
         public static Button Button(Image image, Action onClick) {
             image.raycastTarget = true;
@@ -103,26 +191,39 @@ namespace Expeditions {
             return (button, text);
         }
 
-        public const float CELL = 9, PITCH = 10;
+        /// <summary>Backpack cells: 13 px with a 1 px gap, so 12 px crop and loot icons fit at their native size.</summary>
+        public const int CELL = 13, PITCH = 14;
 
         /// <summary>A leather backpack with a grid; drawCell is called for every cell with the grid as parent.</summary>
         public static RectTransform Backpack(Transform parent, int width, int height, Vector2 center, Action<int, int, Transform> drawCell) {
-            var size = new Vector2(width * PITCH + 7, height * PITCH + 7);
-            Image straps = Image("Straps", parent, Art.Cell, LeatherDark, true);
-            straps.rectTransform.Place(new Vector2(0.5f, 0.5f), center + new Vector2(0, size.y / 2 + 2), new Vector2(size.x * 0.5f, 6));
-
+            var grid = new Vector2(width * PITCH - 1, height * PITCH - 1);
+            var size = new Vector2(grid.x + 8, grid.y + 10);
             Image body = Image("Backpack", parent, Art.Cell, Leather, true);
             body.rectTransform.Place(new Vector2(0.5f, 0.5f), center, size);
-            straps.transform.SetParent(body.transform, true);
+
+            int strapWidth = Mathf.RoundToInt(size.x / 2);
+            Image straps = Image("Straps", body.transform, Art.Cell, LeatherDark, true);
+            straps.rectTransform.anchorMin = straps.rectTransform.anchorMax = new Vector2(0.5f, 1);
+            straps.rectTransform.pivot = new Vector2(0.5f, 0);
+            straps.rectTransform.anchoredPosition = new Vector2(0, -1);
+            straps.rectTransform.sizeDelta = new Vector2(strapWidth, 6);
+            straps.transform.SetAsFirstSibling();
 
             Image flap = Image("Flap", body.transform, Art.Cell, LeatherDark, true);
-            flap.rectTransform.Place(new Vector2(0.5f, 1), new Vector2(0, -1), new Vector2(size.x - 2, 3));
+            flap.rectTransform.anchorMin = new Vector2(0, 1);
+            flap.rectTransform.anchorMax = new Vector2(1, 1);
+            flap.rectTransform.pivot = new Vector2(0.5f, 1);
+            flap.rectTransform.offsetMin = new Vector2(1, -4);
+            flap.rectTransform.offsetMax = new Vector2(-1, -1);
 
-            RectTransform grid = Rect("Grid", body.transform).Place(new Vector2(0.5f, 0.5f), new Vector2(0, -1),
-                new Vector2(width * PITCH, height * PITCH));
+            RectTransform gridRect = Rect("Grid", body.transform);
+            gridRect.anchorMin = gridRect.anchorMax = new Vector2(0, 0);
+            gridRect.pivot = Vector2.zero;
+            gridRect.anchoredPosition = new Vector2(4, 3);
+            gridRect.sizeDelta = grid;
             for (int y = 0; y < height; y++) {
                 for (int x = 0; x < width; x++) {
-                    drawCell(x, y, grid);
+                    drawCell(x, y, gridRect);
                 }
             }
 
@@ -133,9 +234,39 @@ namespace Expeditions {
             Image image = Image($"Cell_{x}_{y}", grid, Art.Cell, color, true);
             image.rectTransform.anchorMin = image.rectTransform.anchorMax = new Vector2(0, 1);
             image.rectTransform.pivot = new Vector2(0, 1);
-            image.rectTransform.anchoredPosition = new Vector2(x * PITCH + 0.5f, -y * PITCH - 0.5f);
-            image.rectTransform.sizeDelta = new Vector2(w * PITCH - (PITCH - CELL), h * PITCH - (PITCH - CELL));
+            image.rectTransform.anchoredPosition = new Vector2(x * PITCH, -y * PITCH);
+            image.rectTransform.sizeDelta = new Vector2(w * PITCH - 1, h * PITCH - 1);
             return image;
+        }
+
+        /// <summary>An icon centered in a box at the largest whole scale that fits (at least 1).</summary>
+        public static Image FitIcon(string name, Transform parent, Sprite sprite, Vector2 box, int maxScale = 4) {
+            int scale = 1;
+            if (sprite != null) {
+                Vector2 size = sprite.rect.size;
+                scale = Mathf.Clamp(Mathf.FloorToInt(Mathf.Min(box.x / size.x, box.y / size.y)), 1, maxScale);
+            }
+
+            Image image = Icon(name, parent, sprite, scale);
+            image.rectTransform.PlaceAt(new Vector2(0.5f, 0.5f), Vector2.zero);
+            return image;
+        }
+
+        /// <summary>Makes a position tween move in whole units, so animated pixel UI stays on the grid.</summary>
+        public static T SetSnapping<T>(this T tween, bool snapping) where T : Tween {
+            switch (tween) {
+                case TweenerCore<Vector2, Vector2, VectorOptions> v2:
+                    v2.plugOptions.snapping = snapping;
+                    break;
+                case TweenerCore<Vector3, Vector3, VectorOptions> v3:
+                    v3.plugOptions.snapping = snapping;
+                    break;
+                case TweenerCore<Vector3, Vector3[], Vector3ArrayOptions> shake:
+                    shake.plugOptions.snapping = snapping;
+                    break;
+            }
+
+            return tween;
         }
 
         public static void DestroyChildren(Transform parent) {
