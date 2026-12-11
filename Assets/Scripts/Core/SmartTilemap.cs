@@ -187,8 +187,22 @@ public class SmartTilemap : MonoBehaviour {
         AddTileToSave(coord, type);
     }
 
+    /// <summary>
+    /// True while another player's farm is shown. Its tiles must never reach the own save.
+    /// </summary>
+    public static bool IsShowingOtherFarm;
+
     public static void AddTileToSave(Vector2Int coord, TileType type) {
-        SaveLoadManager.CurrentSave.TilesData.Tiles[coord] = type;
+        if (IsShowingOtherFarm) {
+            return;
+        }
+
+        var tiles = SaveLoadManager.CurrentSave.TilesData.Tiles;
+        if (tiles.ContainsKey(coord)) {
+            tiles[coord] = type;
+        } else {
+            tiles.Add(coord, type);
+        }
     }
 
     public bool BuildingCanBePlaced(BuildingType type, Vector2Int coord) {

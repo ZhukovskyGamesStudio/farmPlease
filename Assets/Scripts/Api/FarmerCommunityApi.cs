@@ -15,7 +15,13 @@ public class FarmerCommunityApi : BaseApi {
         req.downloadHandler = new DownloadHandlerBuffer();
         req.SetRequestHeader("Content-Type", "application/json");
 
-        await req.SendWebRequest().ToUniTask(cancellationToken: cancellationToken);
+        try {
+            await req.SendWebRequest().ToUniTask(cancellationToken: cancellationToken);
+        } catch (UnityWebRequestException e) {
+            // 404 simply means there is nobody else to visit yet
+            Debug.Log($"No random player ({e.ResponseCode})");
+            return null;
+        }
 
         if (req.result == UnityWebRequest.Result.Success) {
             GameSaveProfile farmData = JsonUtility.FromJson<GameSaveProfile>(req.downloadHandler.text);

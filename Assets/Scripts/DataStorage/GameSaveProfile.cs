@@ -61,6 +61,12 @@ public class GameSaveProfile {
 
     /// <summary>Playtest events (sessions, expeditions). Uploaded with the save, read on the server.</summary>
     public List<string> PlaytestLog = new List<string>();
+
+    /// <summary>Help from neighbours waiting on the own farm: fertilized crops, buried treasure, friendship flowers.</summary>
+    public List<HelpMark> HelpMarks = new List<HelpMark>();
+
+    /// <summary>Server ids of help already applied, so a failed "applied" request never applies it twice.</summary>
+    public List<string> AppliedHelpIds = new List<string>();
     
     public DateTime ParsedDate => DateTime.Parse(Date, CultureInfo.InvariantCulture);
 
@@ -93,4 +99,11 @@ public class SeedShopData {
     public Crop SecondOffer = Crop.Tomato;
     public Crop AmbarCrop = Crop.None;
     public bool ChangeButtonActive = true;
+}
+
+[Serializable]
+public class HelpMark {
+    public int X, Y;
+    public string Type;
+    public string From;
 }

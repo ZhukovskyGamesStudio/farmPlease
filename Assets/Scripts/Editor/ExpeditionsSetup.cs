@@ -16,6 +16,7 @@ public static class ExpeditionsSetup {
         CreateArt();
         CreateDialog<ExpeditionDialog>("Assets/Resources/Dialogs/ExpeditionDialog.prefab");
         CreateDialog<ExpeditionReturnDialog>("Assets/Resources/Dialogs/ExpeditionReturnDialog.prefab");
+        CreateDialog<Neighbours.MessageDialog>("Assets/Resources/Dialogs/MessageDialog.prefab");
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
         Debug.Log("ExpeditionsSetup: done");
@@ -42,6 +43,7 @@ public static class ExpeditionsSetup {
         art.Close = Sprite("Assets/Graphics/Sprites/SeedsShop/close_button.png");
         art.Button = Sprite("Assets/Graphics/Sprites/UI/ScalesDialog/new2/butt_all.png");
         art.StarsBg = Sprite("Assets/Graphics/Sprites/SeedsShop/StarsBg.png");
+        art.Gift = Sprite("Assets/Graphics/Sprites/RewardDialog/gift_box.png");
         EditorUtility.SetDirty(art);
     }
 

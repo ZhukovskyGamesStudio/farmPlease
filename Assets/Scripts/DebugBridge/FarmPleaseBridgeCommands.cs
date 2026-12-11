@@ -1,5 +1,6 @@
 #if UNITY_EDITOR || DEVELOPMENT_BUILD || DEBUG_BRIDGE
 using System.Collections.Generic;
+using Cysharp.Threading.Tasks;
 using System.Reflection;
 using Dialogs;
 using Managers;
@@ -22,6 +23,42 @@ public static class FarmPleaseBridgeCommands {
         DebugBridge.RegisterCommand("save", _ => SaveLoadManager.CurrentSave != null ? JsonUtility.ToJson(SaveLoadManager.CurrentSave) : "{}",
             "FarmPlease: the whole save as JSON");
         RegisterExpeditionCommands();
+        RegisterNeighbourCommands();
+    }
+
+    private static void RegisterNeighbourCommands() {
+        DebugBridge.RegisterCommand("visit", _ => {
+            if (!FarmerCommunityManager.Instance.IsNextFarmLoaded) {
+                return "no farm loaded yet";
+            }
+
+            FarmerCommunityManager.Instance.GoToNextFarmer().Forget();
+            return "ok";
+        }, "FarmPlease: go to the next loaded neighbour farm");
+        DebugBridge.RegisterCommand("home", _ => {
+            FarmerCommunityManager.Instance.GoToHomeFarm();
+            return "ok";
+        }, "FarmPlease: go back to the own farm");
+        DebugBridge.RegisterCommand("neighbours", _ => {
+            GameSaveProfile visited = FarmerCommunityManager.Instance.VisitedFarm;
+            var w = new JsonWriter().BeginObject()
+                .Prop("userId", SaveLoadManager.CurrentSave.UserId ?? "")
+                .Prop("visiting", SmartTilemap.IsShowingOtherFarm)
+                .Prop("visitedId", visited?.UserId ?? "")
+                .Prop("visitedNick", visited?.Nickname ?? "")
+                .Prop("nextLoaded", FarmerCommunityManager.Instance.IsNextFarmLoaded);
+            w.Key("marks").BeginArray();
+            foreach (HelpMark mark in SaveLoadManager.CurrentSave.HelpMarks) {
+                w.BeginObject().Prop("x", mark.X).Prop("y", mark.Y).Prop("type", mark.Type).Prop("from", mark.From).EndObject();
+            }
+
+            w.EndArray();
+            return w.EndObject().ToString();
+        }, "FarmPlease: visit state and help marks on the own farm");
+        DebugBridge.RegisterCommand("help_apply", _ => {
+            Neighbours.NeighbourHelpUtils.ApplyPendingAsync().Forget();
+            return "ok";
+        }, "FarmPlease: fetch and apply pending help now");
     }
 
     private static void RegisterExpeditionCommands() {

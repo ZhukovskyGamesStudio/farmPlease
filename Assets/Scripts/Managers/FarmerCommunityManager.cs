@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using Managers;
 using UI;
@@ -13,6 +14,9 @@ public class FarmerCommunityManager : MonoBehaviour {
     public bool IsNextFarmLoaded => _nextLoadedFarm != null && !_isLoading;
     public bool IsUnlocked => UnlockableUtils.HasUnlockable(nameof(Unlockable.FarmerCommunity));
 
+    /// <summary>The farm being visited right now, null at home.</summary>
+    public GameSaveProfile VisitedFarm { get; private set; }
+
     private void Awake() {
         Instance = this;
     }
@@ -20,9 +24,12 @@ public class FarmerCommunityManager : MonoBehaviour {
     public async UniTask GoToNextFarmer() {
         await AnimatedFarmBackground.Instance.DisappearAndReappear();
         UIHud.Instance.HomeFarmUi.SetActive(false);
+        VisitedFarm = _nextLoadedFarm;
+        SmartTilemap.IsShowingOtherFarm = true;
         UIHud.Instance.OtherFarmUI.SetData(_nextLoadedFarm);
         SmartTilemap.Instance.BrobotAnimTilemap.Clear();
         SmartTilemap.Instance.GenerateTilesWithData(_nextLoadedFarm.TilesData);
+        Neighbours.NeighbourHelpPanel.Show(VisitedFarm);
 
         PreloadNextFarm().Forget();
 
@@ -40,10 +47,32 @@ public class FarmerCommunityManager : MonoBehaviour {
             excludedFarmers.Add(_nextLoadedFarm.UserId);
         }
 
-        _nextLoadedFarm = await _api.GetRandomPlayerAsync(excludedFarmers, this.GetCancellationTokenOnDestroy());
+        GameSaveProfile previous = _nextLoadedFarm;
+        GameSaveProfile farm = await _api.GetRandomPlayerAsync(excludedFarmers, this.GetCancellationTokenOnDestroy());
+        if (farm == null && previous != null) {
+            // few players (a playtest): allow visiting the same neighbour again
+            farm = await _api.GetRandomPlayerAsync(new List<string> { SaveLoadManager.CurrentSave.UserId }, this.GetCancellationTokenOnDestroy());
+        }
+
+        if (farm != null && (farm.TilesData?.Tiles == null || farm.TilesData.Tiles.Count == 0)) {
+            farm = null;
+        }
+
+        _nextLoadedFarm = farm;
         _isLoading = false;
+        if (farm == null) {
+            RetryPreloadLater().Forget();
+        }
+
         UIHud.Instance.FarmerCommunityBadgeView.gameObject.SetActive(IsNextFarmLoaded && IsUnlocked);
         UIHud.Instance.OtherFarmUI.SetNextFarmLoaded();
+    }
+
+    private async UniTaskVoid RetryPreloadLater() {
+        await UniTask.Delay(TimeSpan.FromMinutes(2), cancellationToken: this.GetCancellationTokenOnDestroy());
+        if (_nextLoadedFarm == null) {
+            PreloadNextFarm().Forget();
+        }
     }
 
     public void GoToHomeFarm() {
@@ -65,6 +94,9 @@ public class FarmerCommunityManager : MonoBehaviour {
     private void ActivateHomeFarm() {
         UIHud.Instance.HomeFarmUi.SetActive(true);
         UIHud.Instance.OtherFarmUI.Close();
+        Neighbours.NeighbourHelpPanel.Hide();
+        VisitedFarm = null;
+        SmartTilemap.IsShowingOtherFarm = false;
         SmartTilemap.Instance.GenerateTilesWithData(SaveLoadManager.CurrentSave.TilesData);
         SmartTilemap.Instance.BrobotAnimTilemap.ShowLandAnimation();
         UIHud.Instance.FarmerCommunityBadgeView.gameObject.SetActive(IsNextFarmLoaded && IsUnlocked);

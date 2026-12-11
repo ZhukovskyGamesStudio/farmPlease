@@ -18,6 +18,7 @@ namespace Expeditions {
         public Sprite Close;
         public Sprite Button;
         public Sprite StarsBg;
+        public Sprite Gift;
 
         private static ExpeditionsArt _instance;
         public static ExpeditionsArt Instance => _instance ??= Resources.Load<ExpeditionsArt>("Configs/ExpeditionsArt");

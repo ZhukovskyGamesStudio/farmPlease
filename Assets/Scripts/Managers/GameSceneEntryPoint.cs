@@ -35,6 +35,7 @@ namespace Managers {
             UIHud.Instance.ClockView.UpdateGoldenState();
             QuestsManager.Instance.TryStartQuestsTimer();
             ExpeditionsHud.Create();
+            Neighbours.HelpMarkersView.Create();
           
             if (KnowledgeUtils.HasKnowledge(Knowledge.Training)) {
                 SmartTilemap.Instance.BrobotAnimTilemap.ShowIdle();
@@ -58,6 +59,7 @@ namespace Managers {
             FirstSessionManager firstSessionManager = new();
             firstSessionManager.TryStartFtue();
             ExpeditionsHud.TryShowReturnOnEnter();
+            Neighbours.NeighbourHelpUtils.ApplyPendingAsync().Forget();
         }
 
         public static void UpdateDecorUpgradeState() {
@@ -76,6 +78,7 @@ namespace Managers {
         }
 
         private static void Init() {
+            SmartTilemap.IsShowingOtherFarm = false;
             PlayerController.Instance.Init();
             UIHud.Instance.FastPanelScript.Init();
             TilesTable.Instance.CreateDictionary();

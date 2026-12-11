@@ -55,7 +55,7 @@ public class PlayerController : Singleton<PlayerController> {
         if (CanInteract || (isBuilding && _currentTile != null)) {
             _graphicRaycaster.enabled = true;
 
-            if (CanInteract) {
+            if (CanInteract && !SmartTilemap.IsShowingOtherFarm) {
                 KeyboardControls();
             }
         } else {
@@ -141,6 +141,11 @@ public class PlayerController : Singleton<PlayerController> {
     }
 
     public void Click() {
+        if (SmartTilemap.IsShowingOtherFarm) {
+            Neighbours.NeighbourHelpPanel.Instance?.OnFarmClick();
+            return;
+        }
+
         if (_curTool == Tool.BuildingsHammer) {
             if (_smartTilemap.AvailabilityCheck("building")) {
                 switch (_smartTilemap.GetPlayerTile().type) {
@@ -507,6 +512,10 @@ public class PlayerController : Singleton<PlayerController> {
     }
 
     public void RightClick() {
+        if (SmartTilemap.IsShowingOtherFarm) {
+            return;
+        }
+
         if (isBuilding) {
             if (_currentTile) {
                 _currentTile = null;

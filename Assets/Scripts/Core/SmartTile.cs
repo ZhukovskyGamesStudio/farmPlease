@@ -148,6 +148,7 @@ public class SmartTile {
         switch (type) {
             case TileType.Sand:
                 SwitchType(TileType.Soil, animationType);
+                Neighbours.NeighbourHelpUtils.TryOpenTreasure(_position, !isDandellion && !isTractor);
                 break;
             case TileType.FernDead:
             case TileType.BeautyflowerDead:
@@ -406,6 +407,21 @@ public class SmartTile {
 
         if (hasGoldenScythe)
             multiplier *= 3;
+
+        HelpMark helpMark = Neighbours.NeighbourHelpUtils.TakeMark(_position, type);
+        if (helpMark != null && helpMark.Type == Neighbours.NeighbourHelpUtils.FLOWER) {
+            Neighbours.NeighbourHelpUtils.HarvestFriendshipFlower();
+            SwitchType(_isSandAfterHarvest ? TileType.Sand : TileType.Soil, AnimationType.Scythe);
+            await UniTask.WaitForSeconds(animtime);
+            BurstFx(_tilemap.ScytheFx);
+            Audio.Instance.PlaySound(Sounds.Collect);
+            BecomeActive();
+            return;
+        }
+
+        if (helpMark != null && helpMark.Type == Neighbours.NeighbourHelpUtils.FERTILIZE) {
+            multiplier *= 2;
+        }
 
         if (TilesTable.TileByType(type).collectAmount > 0) {
             var crop = TilesTable.TileByType(type).cropCollected;
