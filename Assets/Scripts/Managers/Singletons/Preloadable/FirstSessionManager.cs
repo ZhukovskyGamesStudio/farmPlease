@@ -61,11 +61,6 @@ namespace Managers {
 			await UniTask.WaitForSeconds(1);
 			await UniTask.WaitWhile(() => planetD.IsShowing);
 
-			// The new onboarding runs on the real farm, step by step, with saved progress (Onboarding/OnboardingFlow).
-			_endFtueCts.Cancel();
-			Onboarding.OnboardingFlow.BeginForNewPlayer(EndFtue);
-			return;
-#pragma warning disable CS0162
 
 			SendTutorialCustomEvent("02_cutscene");
 			await planetD.ShowRocketSpeakCutscene(LocalizationUtils.L(FtueConfig.RocketSpeak), true);
@@ -73,6 +68,12 @@ namespace Managers {
 			SendTutorialCustomEvent("03_cutscene");
 			await UniTask.WaitWhile(()=> planetD != null);
 			SendTutorialCustomEvent("00_planet");
+			// The new onboarding runs on the real farm, step by step, with saved progress (Onboarding/OnboardingFlow).
+			_endFtueCts.Cancel();
+			Onboarding.OnboardingFlow.BeginForNewPlayer(EndFtue);
+			return;
+#pragma warning disable CS0162
+
 			await ShowSpeakingBot(LocalizationUtils.L(FtueConfig.StartHintLoc));
 			await ChangeSpeakingBot(LocalizationUtils.L(FtueConfig.StartHint2Loc), true);
 

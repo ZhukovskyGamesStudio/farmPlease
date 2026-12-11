@@ -40,7 +40,11 @@ namespace Managers {
             }
 
             _isAlreadyClicked = false;
-            LoseOneEnergy();
+            // Days in the onboarding are free: the first harvest should not cost the first evening's charges.
+            if (!Onboarding.OnboardingFlow.IsRunning) {
+                LoseOneEnergy();
+            }
+
             VibrationsUtils.Vibrate(HapticPatterns.PresetType.LightImpact);
             TimeManager.Instance.AddDay();
         }

@@ -28,7 +28,16 @@ namespace Admin {
 
         public static bool IsOpen => _instance != null && _instance._panel.gameObject.activeSelf;
 
-        public static bool IsAllowed => Application.isEditor || Debug.isDebugBuild ||
+#if DEBUG_BRIDGE
+        private const bool IS_TEST_BUILD = true;
+#else
+        private const bool IS_TEST_BUILD = false;
+#endif
+
+        private static readonly bool AdminArg = Array.IndexOf(Environment.GetCommandLineArgs(), "-admin") >= 0;
+
+        /// <summary>Editor, development and Debug Bridge builds, a -admin launch argument, or an admin save.</summary>
+        public static bool IsAllowed => Application.isEditor || Debug.isDebugBuild || IS_TEST_BUILD || AdminArg ||
                                         (SaveLoadManager.CurrentSave != null && SaveLoadManager.CurrentSave.IsAdmin);
 
         public static void Create() {

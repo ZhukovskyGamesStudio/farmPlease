@@ -193,8 +193,7 @@ namespace Onboarding {
                 case 4:
                     return save.TotalDays > _baseline;
                 case 5:
-                    return tiles.Any(t => t.CanBeCollected() && TilesTable.TileByType(t.type).collectAmount > 0 &&
-                                          t.type != TileType.BeautyflowerSibling);
+                    return tiles.Any(IsRipe);
                 case 6:
                     return save.CropPoints > _baseline;
                 case 7:
@@ -204,6 +203,13 @@ namespace Onboarding {
                 default:
                     return false;
             }
+        }
+
+        /// <summary>A crop at its last stage (Tomato3, Eggplant3...): earlier stages can be cut too, but give nothing.</summary>
+        private static bool IsRipe(SmartTile tile) {
+            string name = tile.type.ToString();
+            return tile.CanBeCollected() && TilesTable.TileByType(tile.type).collectAmount > 0 &&
+                   !name.EndsWith("1") && !name.EndsWith("2") && !name.Contains("Seed") && tile.type != TileType.BeautyflowerSibling;
         }
 
         private int Baseline(int step) {
