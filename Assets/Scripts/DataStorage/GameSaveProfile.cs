@@ -56,6 +56,11 @@ public class GameSaveProfile {
     public string LastCroponomPage;
     
     public QuestsDialogData QuestsData = new QuestsDialogData();
+
+    public global::Expeditions.ExpeditionsSaveData Expeditions = new global::Expeditions.ExpeditionsSaveData();
+
+    /// <summary>Playtest events (sessions, expeditions). Uploaded with the save, read on the server.</summary>
+    public List<string> PlaytestLog = new List<string>();
     
     public DateTime ParsedDate => DateTime.Parse(Date, CultureInfo.InvariantCulture);
 

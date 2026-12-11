@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using Abstract;
 using Cysharp.Threading.Tasks;
+using Expeditions;
 using Tables;
 using UI;
 using UnityEngine.SceneManagement;
@@ -33,6 +34,7 @@ namespace Managers {
             UIHud.Instance.FastPanelScript.UpdateGoldenScytheState();
             UIHud.Instance.ClockView.UpdateGoldenState();
             QuestsManager.Instance.TryStartQuestsTimer();
+            ExpeditionsHud.Create();
           
             if (KnowledgeUtils.HasKnowledge(Knowledge.Training)) {
                 SmartTilemap.Instance.BrobotAnimTilemap.ShowIdle();
@@ -49,11 +51,13 @@ namespace Managers {
                 {"step_name", "02_gameLoad"},
                 {"first_start", SaveLoadManager.CurrentSave.FirstLoad}
             }, true);
+            ExpeditionsUtils.Log("session", $"coins={SaveLoadManager.CurrentSave.Coins}|crops={SaveLoadManager.CurrentSave.CropPoints}|clock={SaveLoadManager.CurrentSave.ClockEnergy}");
             SaveLoadManager.CurrentSave.FirstLoad = false;
             SaveLoadManager.SaveGame();
             
             FirstSessionManager firstSessionManager = new();
             firstSessionManager.TryStartFtue();
+            ExpeditionsHud.TryShowReturnOnEnter();
         }
 
         public static void UpdateDecorUpgradeState() {

@@ -1,0 +1,205 @@
+{
+  "FirstTripMinutes": 1,
+  "UnlockLevel": 1,
+  "HudButton": { "AnchorX": 1, "AnchorY": 0.5, "X": -12, "Y": -24.5 },
+  "Regions": [
+    {
+      "Id": "rocks",
+      "NameRu": "Скалы",
+      "NameEn": "Rocks",
+      "DescRu": "Батарейки и монеты",
+      "DescEn": "Batteries and coins",
+      "MinLevel": 1,
+      "Biome": "Rocks",
+      "MapX": 28,
+      "MapY": 12,
+      "Trips": [
+        {
+          "Id": "short", "Minutes": 10, "Xp": 3,
+          "Layout": ["###", "###", "aaa"],
+          "Locks": [{ "Group": "a", "Crop": "Tomato" }],
+          "Loot": [
+            { "Type": "Coins", "Amount": 1, "W": 1, "H": 1, "Weight": 40 },
+            { "Type": "Seed", "Amount": 2, "W": 1, "H": 1, "Weight": 25 },
+            { "Type": "WeekBattery", "Amount": 1, "W": 1, "H": 2, "Weight": 12 }
+          ]
+        },
+        {
+          "Id": "medium", "Minutes": 120, "Xp": 10,
+          "Layout": ["####", "#bb#", "#bb#", "####", "aaaa"],
+          "Locks": [{ "Group": "a", "Crop": "Tomato" }, { "Group": "b", "Crop": "Dandellion" }],
+          "Loot": [
+            { "Type": "Coins", "Amount": 2, "W": 1, "H": 1, "Weight": 30 },
+            { "Type": "Seed", "Amount": 2, "W": 1, "H": 1, "Weight": 30 },
+            { "Type": "WeekBattery", "Amount": 1, "W": 1, "H": 2, "Weight": 12 },
+            { "Type": "Seed", "Amount": 5, "W": 2, "H": 1, "Weight": 10 },
+            { "Type": "Coins", "Amount": 15, "W": 2, "H": 2, "Weight": 25 },
+            { "Type": "Tool", "Amount": 1, "W": 2, "H": 1, "Weight": 5 }
+          ]
+        },
+        {
+          "Id": "long", "Minutes": 480, "Xp": 25,
+          "Layout": ["c#####c", "c#bbb#c", "c#bbb#c", "c#####c", ".aaaaa."],
+          "Locks": [{ "Group": "a", "Crop": "Eggplant" }, { "Group": "b", "Crop": "Tomato" }, { "Group": "c", "Crop": "Dandellion" }],
+          "Loot": [
+            { "Type": "Coins", "Amount": 3, "W": 1, "H": 1, "Weight": 30 },
+            { "Type": "Seed", "Amount": 3, "W": 1, "H": 1, "Weight": 30 },
+            { "Type": "WeekBattery", "Amount": 1, "W": 1, "H": 2, "Weight": 10 },
+            { "Type": "Seed", "Amount": 6, "W": 2, "H": 1, "Weight": 12 },
+            { "Type": "Coins", "Amount": 20, "W": 2, "H": 2, "Weight": 20 },
+            { "Type": "RareSeed", "Amount": 3, "W": 2, "H": 2, "Weight": 10 },
+            { "Type": "Coins", "Amount": 50, "W": 3, "H": 3, "Weight": 30 },
+            { "Type": "Tool", "Amount": 1, "W": 2, "H": 1, "Weight": 6 }
+          ]
+        }
+      ],
+      "JournalRu": [
+        "Бот нашёл камень, похожий на картошку. Извинился перед ним.",
+        "Обломки ракеты всё ещё пищат. Бот пищал в ответ полчаса.",
+        "Скала смотрела на бота. Бот смотрел на скалу. Ничья.",
+        "Бот подобрал болт. Болт оказался чьим-то паспортом.",
+        "Эхо в ущелье передразнивало бота. Бот обиделся.",
+        "Местная пыль чихнула. Бот сказал «будь здорова»."
+      ],
+      "JournalEn": [
+        "The bot found a rock that looked like a potato. It apologised.",
+        "The rocket debris still beeps. The bot beeped back for half an hour.",
+        "A cliff stared at the bot. The bot stared back. A draw.",
+        "The bot picked up a bolt. The bolt turned out to be someone's passport.",
+        "The canyon echo mocked the bot. The bot took offence.",
+        "The local dust sneezed. The bot said bless you."
+      ]
+    },
+    {
+      "Id": "forest",
+      "NameRu": "Чаща",
+      "NameEn": "Thicket",
+      "DescRu": "Семена, много семян",
+      "DescEn": "Seeds, lots of seeds",
+      "MinLevel": 2,
+      "Biome": "Forest",
+      "MapX": -24,
+      "MapY": 20,
+      "Trips": [
+        {
+          "Id": "short", "Minutes": 10, "Xp": 3,
+          "Layout": ["##a", "##a", "##."],
+          "Locks": [{ "Group": "a", "Crop": "Dandellion" }],
+          "Loot": [
+            { "Type": "Seed", "Amount": 2, "W": 1, "H": 1, "Weight": 50 },
+            { "Type": "Coins", "Amount": 1, "W": 1, "H": 1, "Weight": 20 },
+            { "Type": "Seed", "Amount": 4, "W": 2, "H": 1, "Weight": 15 }
+          ]
+        },
+        {
+          "Id": "medium", "Minutes": 120, "Xp": 10,
+          "Layout": ["aa##", "aa##", "####", "..bb"],
+          "Locks": [{ "Group": "a", "Crop": "Dandellion" }, { "Group": "b", "Crop": "Eggplant" }],
+          "Loot": [
+            { "Type": "Seed", "Amount": 2, "W": 1, "H": 1, "Weight": 40 },
+            { "Type": "Coins", "Amount": 2, "W": 1, "H": 1, "Weight": 15 },
+            { "Type": "Seed", "Amount": 5, "W": 2, "H": 1, "Weight": 15 },
+            { "Type": "RareSeed", "Amount": 2, "W": 1, "H": 2, "Weight": 10 },
+            { "Type": "RareSeed", "Amount": 5, "W": 2, "H": 2, "Weight": 20 },
+            { "Type": "Tool", "Amount": 1, "W": 2, "H": 1, "Weight": 5 }
+          ]
+        },
+        {
+          "Id": "long", "Minutes": 480, "Xp": 25,
+          "Layout": ["aa#.#bb", "aa###bb", "#######", ".#ccc#.", "..ccc.."],
+          "Locks": [{ "Group": "a", "Crop": "Dandellion" }, { "Group": "b", "Crop": "Eggplant" }, { "Group": "c", "Crop": "Strawberry" }],
+          "Loot": [
+            { "Type": "Seed", "Amount": 3, "W": 1, "H": 1, "Weight": 40 },
+            { "Type": "Seed", "Amount": 6, "W": 2, "H": 1, "Weight": 15 },
+            { "Type": "RareSeed", "Amount": 3, "W": 1, "H": 2, "Weight": 12 },
+            { "Type": "RareSeed", "Amount": 6, "W": 2, "H": 2, "Weight": 20 },
+            { "Type": "Coins", "Amount": 3, "W": 1, "H": 1, "Weight": 15 },
+            { "Type": "WeekBattery", "Amount": 1, "W": 1, "H": 2, "Weight": 6 },
+            { "Type": "Tool", "Amount": 1, "W": 2, "H": 1, "Weight": 6 }
+          ]
+        }
+      ],
+      "JournalRu": [
+        "Куст попросил у бота закурить. Бот не курит.",
+        "Хищный папоротник съел носок. Бот не носит носков.",
+        "Деревья шептались. Бот сделал вид, что не слышит.",
+        "Гриб назвал бота «консервой». Бот задумался о себе.",
+        "Лиана обняла бота. Отпустила только за помидор.",
+        "Бот заблудился и нашёл себя. Потом снова потерял."
+      ],
+      "JournalEn": [
+        "A bush asked the bot for a light. The bot doesn't smoke.",
+        "A carnivorous fern ate a sock. The bot doesn't wear socks.",
+        "The trees were whispering. The bot pretended not to hear.",
+        "A mushroom called the bot a tin can. The bot reflected on itself.",
+        "A vine hugged the bot. It only let go for a tomato.",
+        "The bot got lost and found itself. Then lost itself again."
+      ]
+    },
+    {
+      "Id": "ocean",
+      "NameRu": "Океан",
+      "NameEn": "Ocean",
+      "DescRu": "Монеты и инструменты",
+      "DescEn": "Coins and tools",
+      "MinLevel": 4,
+      "Biome": "Ocean",
+      "MapX": 0,
+      "MapY": -30,
+      "Trips": [
+        {
+          "Id": "short", "Minutes": 10, "Xp": 3,
+          "Layout": ["a##a", "a##a"],
+          "Locks": [{ "Group": "a", "Crop": "Strawberry" }],
+          "Loot": [
+            { "Type": "Coins", "Amount": 2, "W": 1, "H": 1, "Weight": 40 },
+            { "Type": "Seed", "Amount": 2, "W": 1, "H": 1, "Weight": 20 },
+            { "Type": "Coins", "Amount": 8, "W": 2, "H": 2, "Weight": 15 },
+            { "Type": "WeekBattery", "Amount": 1, "W": 1, "H": 2, "Weight": 10 }
+          ]
+        },
+        {
+          "Id": "medium", "Minutes": 120, "Xp": 10,
+          "Layout": ["#.#.#", "#####", "#aaa#", "#aaa#", "bbbbb"],
+          "Locks": [{ "Group": "a", "Crop": "Eggplant" }, { "Group": "b", "Crop": "Strawberry" }],
+          "Loot": [
+            { "Type": "Coins", "Amount": 3, "W": 1, "H": 1, "Weight": 30 },
+            { "Type": "Seed", "Amount": 2, "W": 1, "H": 1, "Weight": 20 },
+            { "Type": "Tool", "Amount": 1, "W": 2, "H": 1, "Weight": 12 },
+            { "Type": "Coins", "Amount": 15, "W": 2, "H": 2, "Weight": 20 },
+            { "Type": "WeekBattery", "Amount": 1, "W": 1, "H": 2, "Weight": 10 }
+          ]
+        },
+        {
+          "Id": "long", "Minutes": 480, "Xp": 25,
+          "Layout": ["########", "#aaaaaa#", "#aaaaaa#", "bb####cc", "bb....cc"],
+          "Locks": [{ "Group": "a", "Crop": "Tomato" }, { "Group": "b", "Crop": "Strawberry" }, { "Group": "c", "Crop": "Corn" }],
+          "Loot": [
+            { "Type": "Coins", "Amount": 4, "W": 1, "H": 1, "Weight": 30 },
+            { "Type": "Seed", "Amount": 3, "W": 1, "H": 1, "Weight": 20 },
+            { "Type": "Tool", "Amount": 1, "W": 2, "H": 1, "Weight": 12 },
+            { "Type": "Coins", "Amount": 20, "W": 2, "H": 2, "Weight": 20 },
+            { "Type": "Coins", "Amount": 60, "W": 3, "H": 2, "Weight": 15 },
+            { "Type": "WeekBattery", "Amount": 1, "W": 1, "H": 2, "Weight": 10 }
+          ]
+        }
+      ],
+      "JournalRu": [
+        "Тыква держалась на плаву лучше, чем бот ожидал.",
+        "Рыба с тремя глазами подмигнула боту всеми сразу.",
+        "Бот спросил у волны дорогу. Волна ушла.",
+        "Медуза пыталась продать боту страховку.",
+        "На дне нашёлся сундук с запиской «Не открывать».",
+        "Бот поймал рыбу. Рыба поймала бота. Разошлись миром."
+      ],
+      "JournalEn": [
+        "The pumpkin floated better than the bot expected.",
+        "A three-eyed fish winked at the bot with all of them.",
+        "The bot asked a wave for directions. The wave left.",
+        "A jellyfish tried to sell the bot insurance.",
+        "A chest on the seabed had a note: do not open.",
+        "The bot caught a fish. The fish caught the bot. They parted as friends."
+      ]
+    }
+  ]
+}

@@ -21,6 +21,56 @@ public static class FarmPleaseBridgeCommands {
         DebugBridge.RegisterCommand("tiles", Tiles, "FarmPlease: field cells with type and screen point to click. type= to filter");
         DebugBridge.RegisterCommand("save", _ => SaveLoadManager.CurrentSave != null ? JsonUtility.ToJson(SaveLoadManager.CurrentSave) : "{}",
             "FarmPlease: the whole save as JSON");
+        RegisterExpeditionCommands();
+    }
+
+    private static void RegisterExpeditionCommands() {
+        DebugBridge.RegisterCommand("exp", _ => {
+            var w = new JsonWriter().BeginObject()
+                .Prop("unlocked", Expeditions.ExpeditionsUtils.IsUnlocked)
+                .Prop("away", Expeditions.ExpeditionsUtils.IsAway)
+                .Prop("back", Expeditions.ExpeditionsUtils.IsBack)
+                .Prop("secondsLeft", (int)Expeditions.ExpeditionsUtils.TimeLeft.TotalSeconds);
+            w.Key("data").Raw(JsonUtility.ToJson(Expeditions.ExpeditionsUtils.Save));
+            return w.EndObject().ToString();
+        }, "FarmPlease: expedition state");
+        DebugBridge.RegisterCommand("exp_finish", _ => {
+            Expeditions.ExpeditionsUtils.FinishNow();
+            return "ok";
+        }, "FarmPlease: the bot comes back right now");
+        DebugBridge.RegisterCommand("exp_open", _ => {
+            DialogsManager.Instance.ShowDialog(typeof(Expeditions.ExpeditionDialog));
+            return "ok";
+        }, "FarmPlease: open the expedition map");
+        DebugBridge.RegisterCommand("exp_reset", _ => {
+            SaveLoadManager.CurrentSave.Expeditions = new Expeditions.ExpeditionsSaveData();
+            SaveLoadManager.SaveGame();
+            Expeditions.ExpeditionsHud.Instance?.Refresh();
+            return "ok";
+        }, "FarmPlease: forget all expedition progress");
+        DebugBridge.RegisterCommand("give_crops", args => {
+            string type = args.Get("type") ?? "Tomato";
+            if (!System.Enum.TryParse(type, out Tables.Crop crop)) {
+                throw new BridgeArgException("unknown crop " + type);
+            }
+
+            int amount = int.TryParse(args.Get("n"), out int n) ? n : 10;
+            InventoryManager.Instance.AddCollectedCrop(crop, amount);
+            SaveLoadManager.SaveGame();
+            return $"{crop} x{amount}, now {InventoryManager.Instance.CountCrops(crop)}";
+        }, "FarmPlease: add harvested crops. type= n=");
+        DebugBridge.RegisterCommand("set_level", args => {
+            if (!int.TryParse(args.Get("lvl"), out int level)) {
+                throw new BridgeArgException("lvl= is required (0-based, shown level - 1)");
+            }
+
+            SaveLoadManager.CurrentSave.CurrentLevel = level;
+            SaveLoadManager.SaveGame();
+            Expeditions.ExpeditionsHud.Instance?.Refresh();
+            return "ok";
+        }, "FarmPlease: set CurrentLevel without rewards. lvl=");
+        DebugBridge.RegisterCommand("playtest_log", _ => string.Join("\n", SaveLoadManager.CurrentSave.PlaytestLog),
+            "FarmPlease: playtest event log from the save");
     }
 
     private static string State(BridgeArgs args) {
